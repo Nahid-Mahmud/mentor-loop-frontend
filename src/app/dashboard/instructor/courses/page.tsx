@@ -93,7 +93,13 @@ export default async function InstructorCoursesPage() {
                     {formatPrice(course.price)}
                   </TableCell>
                   <TableCell className="text-right tabular-nums">
-                    {course.seatsTaken} of {course.totalSeats}
+                    <Link
+                      href={`/dashboard/instructor/students?course=${course.id}`}
+                      aria-label={`${course.seatsTaken} of ${course.totalSeats} seats taken, see students in ${course.title}`}
+                      className={linkStyle}
+                    >
+                      {course.seatsTaken} of {course.totalSeats}
+                    </Link>
                   </TableCell>
                   <TableCell>
                     {meetingLinks[course.id] ? (

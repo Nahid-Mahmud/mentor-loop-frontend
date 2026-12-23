@@ -71,7 +71,14 @@ export default async function InstructorDashboardPage() {
       </div>
 
       <section className="flex flex-col gap-4">
-        <h2 className="text-lg font-semibold">Latest enrollments</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-semibold">Latest enrollments</h2>
+          {latestEnrollments.length > 0 && (
+            <LinkButton href="/dashboard/instructor/students" variant="outline">
+              View all students
+            </LinkButton>
+          )}
+        </div>
         {latestEnrollments.length === 0 ? (
           <Empty className="border py-16">
             <EmptyHeader>
