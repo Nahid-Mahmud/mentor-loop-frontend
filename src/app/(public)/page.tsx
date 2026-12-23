@@ -1,4 +1,5 @@
 import { Categories } from "@/components/home/categories";
+import { Faq } from "@/components/home/faq";
 import { FeaturedCourses } from "@/components/home/featured-courses";
 import { Hero } from "@/components/home/hero";
 import { HowItWorks } from "@/components/home/how-it-works";
@@ -15,6 +16,7 @@ export default function HomePage() {
       <HowItWorks />
       <Instructors />
       <Teach />
+      <Faq />
     </>
   );
 }
