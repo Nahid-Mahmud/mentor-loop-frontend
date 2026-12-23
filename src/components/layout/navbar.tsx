@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Container } from "@/components/layout/container";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { NavLinks } from "@/components/layout/nav-links";
-import { buttonVariants } from "@/components/ui/button";
+import { LinkButton } from "@/components/shared/link-button";
 import { siteConfig } from "@/config/site";
 
 export function Navbar() {
@@ -21,15 +21,12 @@ export function Navbar() {
 
         <div className="ml-auto flex items-center gap-2">
           <div className="hidden items-center gap-2 md:flex">
-            <Link href="/login" className={buttonVariants({ variant: "ghost" })}>
+            <LinkButton href="/login" variant="ghost">
               Log in
-            </Link>
-            <Link
-              href="/register"
-              className={buttonVariants({ variant: "outline" })}
-            >
+            </LinkButton>
+            <LinkButton href="/register" variant="outline">
               Sign up
-            </Link>
+            </LinkButton>
           </div>
           <MobileNav />
         </div>

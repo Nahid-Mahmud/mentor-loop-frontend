@@ -270,7 +270,7 @@ These values come from the shadcn radius scale with `--radius` set to `0.5rem`.
 
 ## Components
 
-Build with the shadcn components in `src/components/ui`. Change a component's variants there when the whole site needs it, rather than overriding colors on single pages.
+Build with the shadcn components in `src/components/ui`, and **never edit the files in that folder**. When the whole site needs a different look, change a theme token in `src/app/globals.css`, or wrap the component once in `src/components/shared` and use the wrapper everywhere. `LinkButton` is an example.
 
 ### Buttons
 

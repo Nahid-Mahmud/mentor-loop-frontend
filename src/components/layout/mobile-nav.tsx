@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { MenuIcon } from "lucide-react";
+import { MenuIcon, XIcon } from "lucide-react";
 
 import { NavLinks } from "@/components/layout/nav-links";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { LinkButton } from "@/components/shared/link-button";
+import { Button } from "@/components/ui/button";
 import {
   Sheet,
+  SheetClose,
   SheetContent,
   SheetFooter,
   SheetHeader,
@@ -22,31 +23,42 @@ export function MobileNav() {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger
-        render={<Button variant="ghost" size="icon" className="md:hidden" />}
+        render={
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-10 md:hidden pointer-coarse:size-11"
+          />
+        }
       >
         <MenuIcon />
         <span className="sr-only">Open menu</span>
       </SheetTrigger>
-      <SheetContent>
+      <SheetContent showCloseButton={false}>
         <SheetHeader>
           <SheetTitle>Menu</SheetTitle>
         </SheetHeader>
+        {/* Replaces the built-in close button, which is too small to tap easily. */}
+        <SheetClose
+          render={
+            <Button
+              variant="ghost"
+              size="icon"
+              className="absolute top-2 right-2 size-10 pointer-coarse:size-11"
+            />
+          }
+        >
+          <XIcon />
+          <span className="sr-only">Close menu</span>
+        </SheetClose>
         <NavLinks className="flex-col px-1" onNavigate={closeMenu} />
         <SheetFooter>
-          <Link
-            href="/login"
-            onClick={closeMenu}
-            className={buttonVariants({ variant: "ghost" })}
-          >
+          <LinkButton href="/login" variant="ghost" onClick={closeMenu}>
             Log in
-          </Link>
-          <Link
-            href="/register"
-            onClick={closeMenu}
-            className={buttonVariants({ variant: "outline" })}
-          >
+          </LinkButton>
+          <LinkButton href="/register" variant="outline" onClick={closeMenu}>
             Sign up
-          </Link>
+          </LinkButton>
         </SheetFooter>
       </SheetContent>
     </Sheet>
