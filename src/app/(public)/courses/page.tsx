@@ -9,6 +9,7 @@ import {
 } from "@/components/courses/course-filters";
 import { Container } from "@/components/layout/container";
 import { LinkButton } from "@/components/shared/link-button";
+import { PageLinks } from "@/components/shared/page-links";
 import {
   Empty,
   EmptyContent,
@@ -16,11 +17,6 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "@/components/ui/empty";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-} from "@/components/ui/pagination";
 import { Skeleton } from "@/components/ui/skeleton";
 import { levels } from "@/config/courses";
 import { htmlToText } from "@/lib/format";
@@ -122,41 +118,7 @@ async function CourseResults({
         </section>
       )}
 
-      {pageCount > 1 && (
-        <Pagination>
-          <PaginationContent className="gap-2">
-            {page > 1 && (
-              <PaginationItem>
-                <LinkButton href={pageHref(page - 1)} variant="ghost">
-                  Previous
-                </LinkButton>
-              </PaginationItem>
-            )}
-            {Array.from({ length: pageCount }, (_, index) => index + 1).map(
-              (pageNumber) => (
-                <PaginationItem key={pageNumber}>
-                  <LinkButton
-                    href={pageHref(pageNumber)}
-                    variant={pageNumber === page ? "outline" : "ghost"}
-                    aria-label={`Page ${pageNumber}`}
-                    aria-current={pageNumber === page ? "page" : undefined}
-                    className="tabular-nums"
-                  >
-                    {pageNumber}
-                  </LinkButton>
-                </PaginationItem>
-              )
-            )}
-            {page < pageCount && (
-              <PaginationItem>
-                <LinkButton href={pageHref(page + 1)} variant="ghost">
-                  Next
-                </LinkButton>
-              </PaginationItem>
-            )}
-          </PaginationContent>
-        </Pagination>
-      )}
+      <PageLinks page={page} pageCount={pageCount} pageHref={pageHref} />
     </>
   );
 }

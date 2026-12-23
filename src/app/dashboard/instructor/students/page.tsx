@@ -2,10 +2,13 @@ import type { Metadata } from "next";
 import Form from "next/form";
 
 import { CompleteEnrollmentButton } from "@/components/dashboard/complete-enrollment-button";
+import { CompleteEnrollmentsGroup } from "@/components/dashboard/complete-enrollments-group";
 import { DataTable } from "@/components/dashboard/data-table";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { LinkButton } from "@/components/shared/link-button";
+import { PageLinks } from "@/components/shared/page-links";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Empty,
   EmptyContent,
@@ -31,6 +34,7 @@ import { users } from "@/lib/mock/users";
 export const metadata: Metadata = { title: "Your students" };
 
 const studentsPage = "/dashboard/instructor/students";
+const PAGE_SIZE = 10;
 
 export default async function InstructorStudentsPage({
   searchParams,
@@ -57,6 +61,25 @@ export default async function InstructorStudentsPage({
     .toSorted((a, b) =>
       b.enrollment.enrolledAt.localeCompare(a.enrollment.enrolledAt)
     );
+
+  const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+  // Keep the page number between 1 and the last page.
+  const page = Math.min(
+    Math.max(1, Math.trunc(Number(params.page)) || 1),
+    pageCount
+  );
+  const visibleRows = rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const paidIds = visibleRows
+    .filter(({ enrollment }) => enrollment.status === "paid")
+    .map(({ enrollment }) => enrollment.id);
+
+  // The link to another page, with the course filter kept.
+  function pageHref(pageNumber: number) {
+    const query = new URLSearchParams();
+    if (selectedCourse) query.set("course", selectedCourse.id);
+    if (pageNumber > 1) query.set("page", String(pageNumber));
+    return query.size > 0 ? `${studentsPage}?${query}` : studentsPage;
+  }
 
   return (
     <>
@@ -130,13 +153,27 @@ export default async function InstructorStudentsPage({
           </EmptyContent>
         </Empty>
       ) : (
-        <section className="flex flex-col gap-3">
-          <h2 className="text-sm text-muted-foreground tabular-nums">
-            {rows.length} {rows.length === 1 ? "enrollment" : "enrollments"}
-          </h2>
+        <CompleteEnrollmentsGroup
+          // A new key clears the selection when the course filter or the page changes.
+          key={pageHref(page)}
+          paidIds={paidIds}
+          heading={`${rows.length} ${rows.length === 1 ? "enrollment" : "enrollments"}`}
+        >
           <DataTable>
             <TableHeader>
               <TableRow>
+                <TableHead className="w-10">
+                  {paidIds.length > 0 ? (
+                    <Checkbox
+                      parent
+                      aria-label="Select all paid enrollments on this page"
+                      // With only some rows selected, it shows a dash instead of the check.
+                      className="bg-background data-indeterminate:before:absolute data-indeterminate:before:h-0.5 data-indeterminate:before:w-2 data-indeterminate:before:bg-primary data-indeterminate:[&_svg]:hidden"
+                    />
+                  ) : (
+                    <span className="sr-only">Select</span>
+                  )}
+                </TableHead>
                 <TableHead>Student</TableHead>
                 <TableHead>Course</TableHead>
                 <TableHead>Enrolled</TableHead>
@@ -145,9 +182,17 @@ export default async function InstructorStudentsPage({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {rows.map(({ enrollment, course, student }) => (
+              {visibleRows.map(({ enrollment, course, student }) => (
                 // The fixed height keeps rows equal, with or without a button.
                 <TableRow key={enrollment.id} className="h-14 pointer-coarse:h-17">
+                  <TableCell>
+                    {enrollment.status === "paid" && (
+                      <Checkbox
+                        value={enrollment.id}
+                        aria-label={`Select ${student.name}, ${course.title}`}
+                      />
+                    )}
+                  </TableCell>
                   <TableCell className="font-medium">{student.name}</TableCell>
                   <TableCell>{course.title}</TableCell>
                   <TableCell className="tabular-nums">
@@ -169,8 +214,10 @@ export default async function InstructorStudentsPage({
               ))}
             </TableBody>
           </DataTable>
-        </section>
+        </CompleteEnrollmentsGroup>
       )}
+
+      <PageLinks page={page} pageCount={pageCount} pageHref={pageHref} />
     </>
   );
 }

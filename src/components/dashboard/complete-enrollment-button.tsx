@@ -5,7 +5,7 @@ import { LoaderCircleIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
-import { completeEnrollment } from "@/lib/enrollments/actions";
+import { completeEnrollments } from "@/lib/enrollments/actions";
 
 type CompleteEnrollmentButtonProps = {
   enrollmentId: string;
@@ -23,7 +23,7 @@ export function CompleteEnrollmentButton({
   function handleClick() {
     startTransition(async () => {
       try {
-        const result = await completeEnrollment(enrollmentId);
+        const result = await completeEnrollments([enrollmentId]);
         if (result?.error) {
           toast.add({ title: result.error, type: "error" });
           return;
