@@ -345,6 +345,7 @@ Values for `src/app/globals.css`. Variables not listed keep their current values
   --popover: #ffffff;
   --popover-foreground: #17211f;
   --primary: #0f6b63;
+  --primary-deep: #0a524c;
   --primary-foreground: #ffffff;
   --secondary: #f6f8f7;
   --secondary-foreground: #17211f;
@@ -366,10 +367,27 @@ Values for `src/app/globals.css`. Variables not listed keep their current values
   --sidebar-accent-foreground: #0a524c;
   --sidebar-border: #e1e7e5;
   --sidebar-ring: #0f6b63;
+  --status-pending: #fdf0cc;
+  --status-pending-foreground: #734a00;
+  --status-paid: #dcf3e2;
+  --status-paid-foreground: #1b5e33;
+  --status-completed: #deebfb;
+  --status-completed-foreground: #1d4e89;
+  --status-cancelled: #ebeeed;
+  --status-cancelled-foreground: #4b5654;
+  --category-lavender: #e9e4f7;
+  --category-lavender-foreground: #4a3a7a;
+  --category-rose: #fbe3ea;
+  --category-rose-foreground: #83284a;
+  --category-peach: #fde8da;
+  --category-peach-foreground: #7c3a12;
+  --category-aqua: #dbf1f3;
+  --category-aqua-foreground: #155560;
 }
 
 .dark {
   --primary: #5cc4b8;
+  --primary-deep: #7dd3c8;
   --primary-foreground: #06201d;
   --ring: #5cc4b8;
   --chart-1: #5cc4b8;
