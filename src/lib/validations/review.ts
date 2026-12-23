@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-/** Used by the review form and again on the server. */
+/** Used by the review form. The backend checks the same rules again. */
 export const reviewSchema = z.object({
   rating: z
     .int("Choose a rating.")

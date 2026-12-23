@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { LoaderCircleIcon } from "lucide-react";
 
 import {
@@ -16,32 +16,29 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
-import { deleteReview } from "@/lib/reviews/actions";
+import { focusPage } from "@/lib/focus-page";
+import { getErrorMessage } from "@/redux/errors";
+import { useDeleteReviewMutation } from "@/redux/features/review/review.api";
 
 export function DeleteReviewButton({ reviewId }: { reviewId: string }) {
   const [open, setOpen] = useState(false);
-  const [isPending, startTransition] = useTransition();
+  const [deleteReview, { isLoading: isPending, isSuccess }] =
+    useDeleteReviewMutation();
 
-  function handleDelete() {
-    startTransition(async () => {
-      try {
-        const result = await deleteReview(reviewId);
-        if (result?.error) {
-          toast.add({ title: result.error, type: "error" });
-        } else {
-          // The Delete button disappears with the review, so focus moves to the page content.
-          document.getElementById("content")?.focus({ preventScroll: true });
-          toast.add({ title: "Your review was deleted.", type: "success" });
-        }
-      } catch {
-        toast.add({
-          title:
-            "The review was not deleted. Check your connection and try again.",
-          type: "error",
-        });
-      }
-      setOpen(false);
-    });
+  async function handleDelete() {
+    try {
+      await deleteReview(reviewId).unwrap();
+      toast.add({ title: "Your review was deleted.", type: "success" });
+    } catch (error) {
+      toast.add({
+        title: getErrorMessage(
+          error,
+          "The review was not deleted. Check your connection and try again."
+        ),
+        type: "error",
+      });
+    }
+    setOpen(false);
   }
 
   return (
@@ -59,7 +56,10 @@ export function DeleteReviewButton({ reviewId }: { reviewId: string }) {
       >
         Delete
       </AlertDialogTrigger>
-      <AlertDialogContent>
+      <AlertDialogContent
+        // This button disappears after the change, so focus moves to the page content.
+        finalFocus={() => !isSuccess || focusPage("content")}
+      >
         <AlertDialogHeader>
           <AlertDialogTitle>Delete your review?</AlertDialogTitle>
           <AlertDialogDescription>
