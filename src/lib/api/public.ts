@@ -18,12 +18,24 @@ import type { ApiCategory, Course } from "@/types";
 
 const tag: (...tags: PublicTag[]) => void = cacheTag;
 
+/** The id of the page that Next.js builds when there are no courses. It shows not-found. */
+export const NO_COURSES_ID = "no-courses-yet";
+
+// Without this, the build fails when the backend is down. The lists fill in when the cache
+// expires and the backend answers again.
+function emptyList(error: unknown) {
+  console.error("The backend did not answer, so the list is empty.", error);
+  return { data: [] };
+}
+
 export async function getCategories() {
   "use cache";
   cacheLife("minutes");
   tag("categories");
 
-  const { data } = await apiFetch<ApiResponse<ApiCategory[]>>("/categories");
+  const { data } = await apiFetch<ApiResponse<ApiCategory[]>>(
+    "/categories"
+  ).catch(emptyList);
   return addTints(data);
 }
 
@@ -33,8 +45,9 @@ export async function getFirstCourses() {
   cacheLife("minutes");
   tag("courses");
 
-  const { data } =
-    await apiFetch<PaginatedResponse<Course>>("/courses?limit=20");
+  const { data } = await apiFetch<PaginatedResponse<Course>>(
+    "/courses?limit=20"
+  ).catch(emptyList);
   return data;
 }
 
@@ -44,6 +57,7 @@ export async function getCourse(id: string) {
   cacheLife("minutes");
   tag("courses");
 
+  if (id === NO_COURSES_ID) return null;
   try {
     const { data } = await apiFetch<ApiResponse<CourseDetails>>(
       `/courses/${encodeURIComponent(id)}`
@@ -60,8 +74,9 @@ export async function getInstructors() {
   cacheLife("minutes");
   tag("instructors");
 
-  const { data } =
-    await apiFetch<ApiResponse<InstructorWithCourses[]>>("/instructors");
+  const { data } = await apiFetch<ApiResponse<InstructorWithCourses[]>>(
+    "/instructors"
+  ).catch(emptyList);
   return data;
 }
 

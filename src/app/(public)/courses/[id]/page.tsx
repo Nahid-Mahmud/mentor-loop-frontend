@@ -17,7 +17,12 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getCategories, getCourse, getFirstCourses } from "@/lib/api/public";
+import {
+  getCategories,
+  getCourse,
+  getFirstCourses,
+  NO_COURSES_ID,
+} from "@/lib/api/public";
 import { getSession } from "@/lib/auth/session";
 import { cleanHtml } from "@/lib/clean-html";
 import {
@@ -34,7 +39,7 @@ import { cn } from "@/lib/utils";
 export async function generateStaticParams() {
   const courses = await getFirstCourses();
   // Next.js needs at least one id. This one shows the not-found page.
-  if (courses.length === 0) return [{ id: "no-courses-yet" }];
+  if (courses.length === 0) return [{ id: NO_COURSES_ID }];
   return courses.map(({ id }) => ({ id }));
 }
 
