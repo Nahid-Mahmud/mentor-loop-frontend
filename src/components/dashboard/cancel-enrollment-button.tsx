@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { LoaderCircleIcon } from "lucide-react";
 
 import {
@@ -16,7 +16,9 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
-import { cancelEnrollment } from "@/lib/enrollments/actions";
+import { focusPage } from "@/lib/focus-page";
+import { getErrorMessage } from "@/redux/errors";
+import { useCancelEnrollmentMutation } from "@/redux/features/enrollment/enrollment.api";
 
 type CancelEnrollmentButtonProps = {
   enrollmentId: string;
@@ -28,31 +30,23 @@ export function CancelEnrollmentButton({
   courseTitle,
 }: CancelEnrollmentButtonProps) {
   const [open, setOpen] = useState(false);
-  const [isPending, startTransition] = useTransition();
+  const [cancelEnrollment, { isLoading: isPending, isSuccess }] =
+    useCancelEnrollmentMutation();
 
-  function handleCancel() {
-    startTransition(async () => {
-      try {
-        const result = await cancelEnrollment(enrollmentId);
-        if (result?.error) {
-          toast.add({ title: result.error, type: "error" });
-        } else {
-          // The Cancel button disappears with its card, so focus moves to the page content.
-          document.getElementById("dashboard-content")?.focus();
-          toast.add({
-            title: `Your enrollment in "${courseTitle}" was cancelled.`,
-            type: "success",
-          });
-        }
-      } catch {
-        toast.add({
-          title:
-            "The enrollment was not cancelled. Check your connection and try again.",
-          type: "error",
-        });
-      }
-      setOpen(false);
-    });
+  async function handleCancel() {
+    try {
+      await cancelEnrollment(enrollmentId).unwrap();
+      toast.add({ title: `Your enrollment in "${courseTitle}" was cancelled.`, type: "success" });
+    } catch (error) {
+      toast.add({
+        title: getErrorMessage(
+          error,
+          "The enrollment was not cancelled. Check your connection and try again."
+        ),
+        type: "error",
+      });
+    }
+    setOpen(false);
   }
 
   return (
@@ -70,7 +64,10 @@ export function CancelEnrollmentButton({
       >
         Cancel
       </AlertDialogTrigger>
-      <AlertDialogContent>
+      <AlertDialogContent
+        // This button disappears after the change, so focus moves to the page content.
+        finalFocus={() => !isSuccess || focusPage("dashboard-content")}
+      >
         <AlertDialogHeader>
           <AlertDialogTitle>Cancel this enrollment?</AlertDialogTitle>
           <AlertDialogDescription>
