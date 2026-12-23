@@ -289,6 +289,10 @@ The standard height is 40px. Table actions may be 32px on desktop. On touch scre
 
 Show details in this order: image, category, title, instructor, level, live platform with start date, price, seats left, then an outline "View details" button. Limit titles to two lines, and line up price and seats at the bottom of every card in a row. The button's link covers the whole card, so a card is one tab stop. On hover the card border changes to `field-border`. The Enroll button appears only on the course page.
 
+### My course card
+
+A student's own course on the "My courses" page. Show category, title, instructor, enrollment status and the next live session, then the action for that status: "Pay now" and "Cancel", "Join session", or "Review course". The title link covers the card and opens the course's own dashboard page with the session schedule. Amounts and transaction IDs appear only on the "Transactions" page.
+
 ### Seats left
 
 Show the real number as plain text, such as "4 of 20 seats left". When none remain, show "Full" and disable Enroll. Do not use red, countdowns or phrases such as "Hurry".
@@ -302,7 +306,7 @@ Price comes first, then seats left, then the button, then the live platform with
 | Seats available | Enroll | Seats left |
 | Course full | Disabled "Full" | "This course has no seats left." |
 | Payment pending | Pay now | "Your enrollment is waiting for payment." |
-| Already enrolled | View enrollment | "You are enrolled in this course." |
+| Already enrolled | Go to your course | "You are enrolled in this course." |
 
 ### Forms
 

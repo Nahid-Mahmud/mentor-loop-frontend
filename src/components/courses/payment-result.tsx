@@ -40,7 +40,7 @@ export async function PaymentResult({
   );
 
   let title = "Payment not found";
-  let description = "The link may be wrong. Check your enrollments instead.";
+  let description = "The link may be wrong. Check your transactions instead.";
   if (enrollment && course && payment) {
     if (enrollment.status === "pending") {
       title = pendingTitle;
@@ -54,6 +54,7 @@ export async function PaymentResult({
     }
   }
   const canPay = course && enrollment?.status === "pending";
+  const hasCourse = course && enrollment && enrollment.status !== "cancelled";
 
   return (
     <Container className="max-w-2xl py-12 lg:py-16">
@@ -69,10 +70,14 @@ export async function PaymentResult({
             <LinkButton href={`/checkout/${course.id}`}>{payLabel}</LinkButton>
           )}
           <LinkButton
-            href="/dashboard/student/enrollments"
+            href={
+              hasCourse
+                ? `/dashboard/student/courses/${course.id}`
+                : "/dashboard/student/transactions"
+            }
             variant={canPay ? "outline" : "default"}
           >
-            View enrollments
+            {hasCourse ? "Go to your course" : "View transactions"}
           </LinkButton>
         </EmptyContent>
       </Empty>

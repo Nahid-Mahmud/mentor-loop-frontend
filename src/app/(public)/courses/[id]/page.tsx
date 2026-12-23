@@ -210,10 +210,10 @@ async function EnrollButton({ course }: { course: Course }) {
     return (
       <>
         <LinkButton
-          href="/dashboard/student/enrollments"
+          href={`/dashboard/student/courses/${course.id}`}
           className="h-11 w-full"
         >
-          View enrollment
+          Go to your course
         </LinkButton>
         <p>You are enrolled in this course.</p>
       </>

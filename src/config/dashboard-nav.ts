@@ -15,8 +15,13 @@ export const dashboardNav: Record<Role, DashboardLink[]> = {
   student: [
     { href: "/dashboard/student", label: "Overview", icon: LayoutDashboardIcon },
     {
-      href: "/dashboard/student/enrollments",
-      label: "Enrollments",
+      href: "/dashboard/student/courses",
+      label: "My courses",
+      icon: BookOpenIcon,
+    },
+    {
+      href: "/dashboard/student/transactions",
+      label: "Transactions",
       icon: ReceiptTextIcon,
     },
   ],

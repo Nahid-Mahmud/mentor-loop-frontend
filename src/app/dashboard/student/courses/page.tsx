@@ -1,12 +1,20 @@
 import type { Metadata } from "next";
+import { io } from "next/cache";
 import Link from "next/link";
 
 import { CancelEnrollmentButton } from "@/components/dashboard/cancel-enrollment-button";
-import { DataTable } from "@/components/dashboard/data-table";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { LinkButton } from "@/components/shared/link-button";
-import { PageLinks } from "@/components/shared/page-links";
 import { buttonVariants } from "@/components/ui/button";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import {
   Empty,
   EmptyContent,
@@ -14,70 +22,58 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "@/components/ui/empty";
-import {
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { requireRole } from "@/lib/auth/session";
-import { formatDate, formatPrice } from "@/lib/format";
+import { findNextSession, getSessions } from "@/lib/courses/sessions";
+import { formatSessionDate, formatSessionTime } from "@/lib/format";
+import { categories } from "@/lib/mock/categories";
 import { courses } from "@/lib/mock/courses";
 import { enrollments } from "@/lib/mock/enrollments";
 import { meetingLinks } from "@/lib/mock/meeting-links";
-import { payments } from "@/lib/mock/payments";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Your enrollments" };
+export const metadata: Metadata = { title: "My courses" };
 
-const enrollmentsPage = "/dashboard/student/enrollments";
-const PAGE_SIZE = 10;
+// Unpaid courses come first because they need an action. Finished ones go last.
+const statusOrder = { pending: 0, paid: 1, completed: 2 };
 
-export default async function StudentEnrollmentsPage({
-  searchParams,
-}: PageProps<"/dashboard/student/enrollments">) {
-  const [params, user] = await Promise.all([
-    searchParams,
-    requireRole("student"),
-  ]);
+export default async function StudentCoursesPage() {
+  const user = await requireRole("student");
+  // getSessions reads the current time, so this part must not be prerendered.
+  await io();
 
-  const rows = enrollments
-    .filter((enrollment) => enrollment.studentId === user.id)
-    .toSorted((a, b) => b.enrolledAt.localeCompare(a.enrolledAt))
-    .map((enrollment) => ({
-      enrollment,
-      // Missing when the instructor deleted the course after this student cancelled.
-      course: courses.find(({ id }) => id === enrollment.courseId),
-      payment: payments.find(
-        ({ enrollmentId }) => enrollmentId === enrollment.id
-      ),
-      // The link is private, so only paid students get it.
-      meetingLink:
-        enrollment.status === "paid"
-          ? meetingLinks[enrollment.courseId]
-          : undefined,
-    }));
-
-  const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
-  // Keep the page number between 1 and the last page.
-  const page = Math.min(
-    Math.max(1, Math.trunc(Number(params.page)) || 1),
-    pageCount
-  );
-  const visibleRows = rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const ownCourses = enrollments
+    .flatMap(({ id, studentId, courseId, status }) => {
+      const course = courses.find((course) => course.id === courseId);
+      // A cancelled enrollment appears only in the transaction history.
+      if (studentId !== user.id || status === "cancelled" || !course) return [];
+      return {
+        enrollmentId: id,
+        status,
+        course,
+        nextSession: findNextSession(getSessions(course.schedule)),
+        // The link is private, so only paid students get it.
+        meetingLink: status === "paid" ? meetingLinks[courseId] : undefined,
+      };
+    })
+    .toSorted(
+      (a, b) =>
+        statusOrder[a.status] - statusOrder[b.status] ||
+        // A course with no sessions left goes after the others.
+        (a.nextSession?.startsAt.getTime() ?? Number.MAX_SAFE_INTEGER) -
+          (b.nextSession?.startsAt.getTime() ?? Number.MAX_SAFE_INTEGER)
+    );
 
   return (
     <>
       <h1 className="text-2xl leading-tight font-semibold tracking-[-0.02em] md:text-3xl">
-        Enrollments
+        My courses
       </h1>
 
-      {rows.length === 0 ? (
+      {ownCourses.length === 0 ? (
         <Empty className="border py-16">
           <EmptyHeader>
             <EmptyTitle>
-              <h2 className="text-lg font-semibold">No enrollments yet</h2>
+              <h2 className="text-lg font-semibold">No courses yet</h2>
             </EmptyTitle>
             <EmptyDescription>
               Courses appear here when you enroll in them.
@@ -88,111 +84,123 @@ export default async function StudentEnrollmentsPage({
           </EmptyContent>
         </Empty>
       ) : (
-        <DataTable>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Course</TableHead>
-              <TableHead>Enrolled</TableHead>
-              <TableHead className="text-right">Amount</TableHead>
-              <TableHead>Payment</TableHead>
-              <TableHead>Enrollment</TableHead>
-              <TableHead>Actions</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {visibleRows.map(({ enrollment, course, payment, meetingLink }) => (
-              // The fixed height keeps rows equal, with or without a button.
-              <TableRow key={enrollment.id} className="h-14 pointer-coarse:h-17">
-                <TableCell>
-                  {course ? (
-                    <Link
-                      href={`/courses/${course.id}`}
-                      className="rounded-sm font-medium text-primary outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center"
-                    >
-                      {course.title}
-                    </Link>
-                  ) : (
-                    <span className="text-muted-foreground">
-                      Course no longer available
-                    </span>
-                  )}
-                </TableCell>
-                <TableCell className="tabular-nums">
-                  {formatDate(enrollment.enrolledAt)}
-                </TableCell>
-                <TableCell className="text-right tabular-nums">
-                  {payment && formatPrice(payment.amount)}
-                </TableCell>
-                <TableCell>
-                  {payment && <StatusBadge status={payment.status} />}
-                </TableCell>
-                <TableCell>
-                  <StatusBadge status={enrollment.status} />
-                </TableCell>
-                <TableCell>
-                  {course && enrollment.status === "pending" && (
-                    <div className="flex gap-2">
-                      <LinkButton
-                        href={`/checkout/${course.id}`}
-                        aria-label={`Pay now for ${course.title}`}
-                        className="h-8 px-3"
-                      >
-                        Pay now
-                      </LinkButton>
-                      <CancelEnrollmentButton
-                        enrollmentId={enrollment.id}
-                        courseTitle={course.title}
-                      />
-                    </div>
-                  )}
-                  {course &&
-                    enrollment.status === "paid" &&
-                    (meetingLink ? (
-                      <LinkButton
-                        href={meetingLink}
-                        target="_blank"
-                        rel="noreferrer"
-                        variant="outline"
-                        aria-label={`Join session for ${course.title}, opens in a new tab`}
-                        className="h-8 px-3"
-                      >
-                        Join session
-                      </LinkButton>
-                    ) : (
-                      <span className="text-muted-foreground">
-                        Meeting link not added yet
-                      </span>
-                    ))}
-                  {course && enrollment.status === "completed" && (
-                    // A plain link, because next/link shows the loading page first and then
-                    // does not scroll to the reviews.
-                    <a
-                      href={`/courses/${course.id}#reviews`}
-                      aria-label={`Review ${course.title}`}
+        <ul className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
+          {ownCourses.map(
+            ({ enrollmentId, status, course, nextSession, meetingLink }) => {
+              const category = categories.find(
+                ({ id }) => id === course.category
+              );
+
+              return (
+                <li key={enrollmentId}>
+                  <Card className="relative h-full pt-0 transition-shadow hover:ring-input">
+                    <p
                       className={cn(
-                        buttonVariants({ variant: "outline" }),
-                        "h-8 px-3 pointer-coarse:h-11"
+                        "px-4 py-3 text-xs font-medium",
+                        category?.tint
                       )}
                     >
-                      Review course
-                    </a>
-                  )}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </DataTable>
+                      {category?.name}
+                    </p>
+                    <CardHeader>
+                      <CardTitle>
+                        <h2 className="text-lg font-semibold">
+                          {/* after:inset-0 stretches the link over the whole card. */}
+                          <Link
+                            href={`/dashboard/student/courses/${course.id}`}
+                            className="rounded-sm text-primary outline-none after:absolute after:inset-0 hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+                          >
+                            {course.title}
+                          </Link>
+                        </h2>
+                      </CardTitle>
+                      <CardDescription>
+                        Taught by {course.instructor.name}
+                      </CardDescription>
+                      <CardAction>
+                        <StatusBadge status={status} />
+                      </CardAction>
+                    </CardHeader>
+                    <CardContent>
+                      {status === "completed" ? (
+                        <p className="text-muted-foreground">
+                          You completed this course.
+                        </p>
+                      ) : nextSession ? (
+                        <>
+                          <p className="text-muted-foreground">
+                            {nextSession.status === "live"
+                              ? "Live now"
+                              : "Next session"}
+                          </p>
+                          <p className="font-medium tabular-nums">
+                            {formatSessionDate(nextSession.startsAt)}
+                          </p>
+                          <p className="tabular-nums">
+                            {formatSessionTime(nextSession)}
+                          </p>
+                        </>
+                      ) : (
+                        <p className="text-muted-foreground">
+                          All sessions are finished.
+                        </p>
+                      )}
+                    </CardContent>
+                    {/* relative keeps the buttons above the stretched link. */}
+                    <CardFooter className="relative mt-auto min-h-18 gap-2">
+                      {status === "pending" && (
+                        <>
+                          <LinkButton
+                            href={`/checkout/${course.id}`}
+                            variant="outline"
+                            aria-label={`Pay now for ${course.title}`}
+                          >
+                            Pay now
+                          </LinkButton>
+                          <CancelEnrollmentButton
+                            enrollmentId={enrollmentId}
+                            courseTitle={course.title}
+                          />
+                        </>
+                      )}
+                      {status === "paid" &&
+                        (meetingLink ? (
+                          <LinkButton
+                            href={meetingLink}
+                            target="_blank"
+                            rel="noreferrer"
+                            variant="outline"
+                            aria-label={`Join session for ${course.title}, opens in a new tab`}
+                          >
+                            Join session
+                          </LinkButton>
+                        ) : (
+                          <p className="text-muted-foreground">
+                            Meeting link not added yet
+                          </p>
+                        ))}
+                      {status === "completed" && (
+                        // A plain link, because next/link shows the loading page first and then
+                        // does not scroll to the reviews.
+                        <a
+                          href={`/courses/${course.id}#reviews`}
+                          aria-label={`Review ${course.title}`}
+                          className={cn(
+                            buttonVariants({ variant: "outline" }),
+                            "h-10 px-4 pointer-coarse:h-11"
+                          )}
+                        >
+                          Review course
+                        </a>
+                      )}
+                    </CardFooter>
+                  </Card>
+                </li>
+              );
+            }
+          )}
+        </ul>
       )}
-
-      <PageLinks
-        page={page}
-        pageCount={pageCount}
-        pageHref={(pageNumber) =>
-          pageNumber > 1
-            ? `${enrollmentsPage}?page=${pageNumber}`
-            : enrollmentsPage
-        }
-      />
     </>
   );
 }

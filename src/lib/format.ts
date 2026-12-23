@@ -53,6 +53,30 @@ export function formatDays(days: string[]) {
   return listFormatter.format(days);
 }
 
+const sessionDateFormatter = new Intl.DateTimeFormat("en-GB", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+/** The day of a live session, such as "Monday, 11 January 2027". */
+export function formatSessionDate(date: Date) {
+  return sessionDateFormatter.format(date);
+}
+
+/** The time of a live session, such as "7:00 PM to 8:30 PM UTC". */
+export function formatSessionTime({
+  startsAt,
+  endsAt,
+}: {
+  startsAt: Date;
+  endsAt: Date;
+}) {
+  return `${timeFormatter.format(startsAt)} to ${timeFormatter.format(endsAt)} UTC`;
+}
+
 /** The live session details, as labels and values for a list. */
 export function getScheduleRows(schedule: CourseSchedule) {
   return [

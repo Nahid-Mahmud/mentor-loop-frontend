@@ -37,7 +37,7 @@ export function CancelEnrollmentButton({
         if (result?.error) {
           toast.add({ title: result.error, type: "error" });
         } else {
-          // The Cancel button disappears from its row, so focus moves to the page content.
+          // The Cancel button disappears with its card, so focus moves to the page content.
           document.getElementById("dashboard-content")?.focus();
           toast.add({
             title: `Your enrollment in "${courseTitle}" was cancelled.`,

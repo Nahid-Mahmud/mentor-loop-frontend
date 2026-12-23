@@ -71,8 +71,8 @@ export default async function CheckoutPage({
           </EmptyHeader>
           <EmptyContent>
             {isEnrolled ? (
-              <LinkButton href="/dashboard/student/enrollments">
-                View enrollments
+              <LinkButton href={`/dashboard/student/courses/${course.id}`}>
+                Go to your course
               </LinkButton>
             ) : (
               <LinkButton href="/courses">Browse courses</LinkButton>
@@ -108,7 +108,7 @@ export default async function CheckoutPage({
               <li>You get the meeting link after your payment is confirmed.</li>
               <li>
                 If you cancel the payment, you keep your seat and can pay later
-                from your enrollments.
+                from My courses.
               </li>
               <li>You can cancel an enrollment only before you pay for it.</li>
               <li>This is a demo, so no real money is charged.</li>

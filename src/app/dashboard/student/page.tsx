@@ -70,8 +70,8 @@ export default async function StudentDashboardPage() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-semibold">Latest enrollments</h2>
           {latestEnrollments.length > 0 && (
-            <LinkButton href="/dashboard/student/enrollments" variant="outline">
-              View all enrollments
+            <LinkButton href="/dashboard/student/courses" variant="outline">
+              View my courses
             </LinkButton>
           )}
         </div>
