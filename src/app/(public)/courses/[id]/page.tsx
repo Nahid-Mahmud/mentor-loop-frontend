@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -15,20 +16,23 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { getSession } from "@/lib/auth/session";
 import { cleanHtml } from "@/lib/clean-html";
+import { findActiveEnrollment } from "@/lib/enrollments/active-enrollment";
 import {
   formatDate,
-  formatDays,
   formatPrice,
   formatSeatsLeft,
-  formatTime,
   getInitials,
+  getScheduleRows,
   htmlToText,
 } from "@/lib/format";
 import { categories } from "@/lib/mock/categories";
 import { courses } from "@/lib/mock/courses";
 import { instructors } from "@/lib/mock/instructors";
 import { cn } from "@/lib/utils";
+import type { Course } from "@/types";
 
 // Builds one static page per course.
 export function generateStaticParams() {
@@ -54,21 +58,6 @@ export default async function CoursePage({
   const { schedule } = course;
   const category = categories.find(({ id }) => id === course.category);
   const instructor = instructors.find(({ id }) => id === course.instructor.id);
-  const isFull = course.seatsTaken >= course.totalSeats;
-
-  const scheduleRows = [
-    { label: "Platform", value: schedule.platform },
-    { label: "Starts", value: formatDate(schedule.startDate) },
-    {
-      label: "Every week",
-      value: `${formatDays(schedule.days)}, ${formatTime(schedule.startTime)} UTC`,
-    },
-    {
-      label: "Length",
-      value: `${schedule.sessionCount} sessions, ${schedule.sessionMinutes} minutes each`,
-    },
-  ];
-
   return (
     // On mobile the enroll card follows the title. From 1024px it is the right column.
     <Container className="grid gap-x-16 gap-y-10 py-12 lg:grid-cols-[1fr_360px] lg:grid-rows-[auto_1fr] lg:py-16">
@@ -103,22 +92,16 @@ export default async function CoursePage({
               </p>
             </CardTitle>
             <CardDescription className="tabular-nums">
-              {isFull
+              {course.seatsTaken >= course.totalSeats
                 ? "This course has no seats left."
                 : formatSeatsLeft(course)}
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
-            {isFull ? (
-              <Button disabled className="h-11 w-full">
-                Full
-              </Button>
-            ) : (
-              // Students log in before they enroll. Change this to checkout when login exists.
-              <LinkButton href="/login" className="h-11 w-full">
-                Enroll
-              </LinkButton>
-            )}
+            {/* Only the button waits for the session cookie. The rest of the page stays static. */}
+            <Suspense fallback={<Skeleton className="h-11 w-full" />}>
+              <EnrollButton course={course} />
+            </Suspense>
             <p className="text-muted-foreground">
               Live on {schedule.platform}, starts{" "}
               {formatDate(schedule.startDate)}
@@ -139,7 +122,7 @@ export default async function CoursePage({
         <section className="flex flex-col gap-4">
           <h2 className="text-lg font-semibold">Live sessions</h2>
           <dl className="divide-y border-y text-sm">
-            {scheduleRows.map(({ label, value }) => (
+            {getScheduleRows(schedule).map(({ label, value }) => (
               <div key={label} className="grid grid-cols-[7rem_1fr] gap-4 py-3">
                 <dt className="text-muted-foreground">{label}</dt>
                 <dd className="font-medium tabular-nums">{value}</dd>
@@ -185,5 +168,60 @@ export default async function CoursePage({
         )}
       </div>
     </Container>
+  );
+}
+
+/** The next step for this visitor: enroll, pay, or see the enrollment they have. */
+async function EnrollButton({ course }: { course: Course }) {
+  const user = await getSession();
+
+  if (user && user.role !== "student") {
+    return (
+      <>
+        <Button disabled className="h-11 w-full">
+          Enroll
+        </Button>
+        <p>Only student accounts can enroll.</p>
+      </>
+    );
+  }
+
+  const enrollment = user && findActiveEnrollment(user.id, course.id);
+  if (enrollment?.status === "pending") {
+    return (
+      <>
+        <LinkButton href={`/checkout/${course.id}`} className="h-11 w-full">
+          Pay now
+        </LinkButton>
+        <p>Your enrollment is waiting for payment.</p>
+      </>
+    );
+  }
+  if (enrollment) {
+    return (
+      <>
+        <LinkButton
+          href="/dashboard/student/enrollments"
+          className="h-11 w-full"
+        >
+          View enrollment
+        </LinkButton>
+        <p>You are enrolled in this course.</p>
+      </>
+    );
+  }
+
+  if (course.seatsTaken >= course.totalSeats) {
+    return (
+      <Button disabled className="h-11 w-full">
+        Full
+      </Button>
+    );
+  }
+  return (
+    // proxy.ts sends guests to the login page, and login brings them back to checkout.
+    <LinkButton href={`/checkout/${course.id}`} className="h-11 w-full">
+      Enroll
+    </LinkButton>
   );
 }

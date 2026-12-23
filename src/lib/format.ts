@@ -1,4 +1,4 @@
-import type { Course } from "@/types";
+import type { Course, CourseSchedule } from "@/types";
 
 const priceFormatter = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -40,6 +40,22 @@ const listFormatter = new Intl.ListFormat("en-GB");
 /** ["Monday", "Wednesday"] becomes "Monday and Wednesday". */
 export function formatDays(days: string[]) {
   return listFormatter.format(days);
+}
+
+/** The live session details, as labels and values for a list. */
+export function getScheduleRows(schedule: CourseSchedule) {
+  return [
+    { label: "Platform", value: schedule.platform },
+    { label: "Starts", value: formatDate(schedule.startDate) },
+    {
+      label: "Every week",
+      value: `${formatDays(schedule.days)}, ${formatTime(schedule.startTime)} UTC`,
+    },
+    {
+      label: "Length",
+      value: `${schedule.sessionCount} sessions, ${schedule.sessionMinutes} minutes each`,
+    },
+  ];
 }
 
 /** "4 of 20 seats left", or "Full" when no seats remain. */
