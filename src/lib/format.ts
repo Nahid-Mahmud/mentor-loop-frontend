@@ -24,6 +24,17 @@ export function formatDate(date: string) {
   return dateFormatter.format(new Date(date));
 }
 
+const monthFormatter = new Intl.DateTimeFormat("en-GB", {
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+/** "2027-01" becomes "Jan 2027". */
+export function formatMonth(month: string) {
+  return monthFormatter.format(new Date(month));
+}
+
 const timeFormatter = new Intl.DateTimeFormat("en-US", {
   hour: "numeric",
   minute: "2-digit",
