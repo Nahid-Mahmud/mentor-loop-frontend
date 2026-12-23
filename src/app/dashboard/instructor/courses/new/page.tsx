@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
 
 import { CourseForm } from "@/components/courses/course-form";
+import { getCategories } from "@/lib/api/public";
 import { requireRole } from "@/lib/auth/session";
-import { categories } from "@/lib/mock/categories";
 
 export const metadata: Metadata = { title: "New course" };
 
 export default async function NewCoursePage() {
-  await requireRole("instructor");
+  const [categories] = await Promise.all([
+    getCategories(),
+    requireRole("instructor"),
+  ]);
 
   return (
     <>

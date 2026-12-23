@@ -1,11 +1,12 @@
 "use client";
 
-import { useTransition } from "react";
 import { LoaderCircleIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
-import { completeEnrollments } from "@/lib/enrollments/actions";
+import { focusPage } from "@/lib/focus-page";
+import { getErrorMessage } from "@/redux/errors";
+import { useCompleteEnrollmentsMutation } from "@/redux/features/instructor/instructor.api";
 
 type CompleteEnrollmentButtonProps = {
   enrollmentId: string;
@@ -18,29 +19,27 @@ export function CompleteEnrollmentButton({
   studentName,
   courseTitle,
 }: CompleteEnrollmentButtonProps) {
-  const [isPending, startTransition] = useTransition();
+  const [completeEnrollments, { isLoading: isPending }] =
+    useCompleteEnrollmentsMutation();
 
-  function handleClick() {
-    startTransition(async () => {
-      try {
-        const result = await completeEnrollments([enrollmentId]);
-        if (result?.error) {
-          toast.add({ title: result.error, type: "error" });
-          return;
-        }
-        // This button disappears, so focus moves to the page content.
-        document.getElementById("dashboard-content")?.focus();
-        toast.add({
-          title: `${studentName} completed "${courseTitle}".`,
-          type: "success",
-        });
-      } catch {
-        toast.add({
-          title: "The status was not changed. Check your connection and try again.",
-          type: "error",
-        });
-      }
-    });
+  async function handleClick() {
+    try {
+      await completeEnrollments({ ids: [enrollmentId] }).unwrap();
+      // This button disappears, so focus moves to the page content.
+      focusPage("dashboard-content");
+      toast.add({
+        title: `${studentName} completed "${courseTitle}".`,
+        type: "success",
+      });
+    } catch (error) {
+      toast.add({
+        title: getErrorMessage(
+          error,
+          "The status was not changed. Check your connection and try again."
+        ),
+        type: "error",
+      });
+    }
   }
 
   return (

@@ -24,8 +24,12 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { toast } from "@/components/ui/toast";
 import { levels, platforms, weekdays } from "@/config/courses";
-import { saveCourse } from "@/lib/courses/actions";
 import { courseSchema, type CourseValues } from "@/lib/validations/course";
+import { getErrorMessage } from "@/redux/errors";
+import {
+  useCreateCourseMutation,
+  useUpdateCourseMutation,
+} from "@/redux/features/course/course.api";
 import type { Category } from "@/types";
 
 const listPage = "/dashboard/instructor/courses";
@@ -48,6 +52,8 @@ type CourseFormProps = {
 /** The ids start with "course-" because Next.js keeps the previous page hidden in the DOM. */
 export function CourseForm({ categories, course }: CourseFormProps) {
   const router = useRouter();
+  const [createCourse] = useCreateCourseMutation();
+  const [updateCourse] = useUpdateCourseMutation();
   const {
     control,
     register,
@@ -78,22 +84,16 @@ export function CourseForm({ categories, course }: CourseFormProps) {
   }
 
   async function onSubmit(values: CourseValues) {
-    let result;
     try {
-      result = await saveCourse(values, course?.id);
-    } catch {
-      result = {
-        error: "The course was not saved. Check your connection and try again.",
-      };
-    }
-
-    if (result?.field) {
-      setError(result.field, { message: result.error });
-      setFocus(result.field);
-      return;
-    }
-    if (result) {
-      setError("root", { message: result.error });
+      if (course) await updateCourse({ id: course.id, data: values }).unwrap();
+      else await createCourse(values).unwrap();
+    } catch (error) {
+      setError("root", {
+        message: getErrorMessage(
+          error,
+          "The course was not saved. Check your connection and try again."
+        ),
+      });
       return;
     }
 

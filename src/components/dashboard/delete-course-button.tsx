@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { LoaderCircleIcon } from "lucide-react";
 
 import {
@@ -16,7 +16,9 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
-import { deleteCourse } from "@/lib/courses/actions";
+import { focusPage } from "@/lib/focus-page";
+import { getErrorMessage } from "@/redux/errors";
+import { useDeleteCourseMutation } from "@/redux/features/course/course.api";
 import type { Course } from "@/types";
 
 type DeleteCourseButtonProps = {
@@ -32,27 +34,23 @@ export function DeleteCourseButton({
   reasonId,
 }: DeleteCourseButtonProps) {
   const [open, setOpen] = useState(false);
-  const [isPending, startTransition] = useTransition();
+  const [deleteCourse, { isLoading: isPending, isSuccess }] =
+    useDeleteCourseMutation();
 
-  function handleDelete() {
-    startTransition(async () => {
-      try {
-        const result = await deleteCourse(course.id);
-        if (result?.error) {
-          toast.add({ title: result.error, type: "error" });
-        } else {
-          // The Delete button disappears with its row, so focus moves to the page content.
-          document.getElementById("dashboard-content")?.focus();
-          toast.add({ title: `"${course.title}" was deleted.`, type: "success" });
-        }
-      } catch {
-        toast.add({
-          title: "The course was not deleted. Check your connection and try again.",
-          type: "error",
-        });
-      }
-      setOpen(false);
-    });
+  async function handleDelete() {
+    try {
+      await deleteCourse(course.id).unwrap();
+      toast.add({ title: `"${course.title}" was deleted.`, type: "success" });
+    } catch (error) {
+      toast.add({
+        title: getErrorMessage(
+          error,
+          "The course was not deleted. Check your connection and try again."
+        ),
+        type: "error",
+      });
+    }
+    setOpen(false);
   }
 
   return (
@@ -72,7 +70,10 @@ export function DeleteCourseButton({
       >
         Delete
       </AlertDialogTrigger>
-      <AlertDialogContent>
+      <AlertDialogContent
+        // This button disappears after the change, so focus moves to the page content.
+        finalFocus={() => !isSuccess || focusPage("dashboard-content")}
+      >
         <AlertDialogHeader>
           <AlertDialogTitle>Delete this course?</AlertDialogTitle>
           <AlertDialogDescription>
