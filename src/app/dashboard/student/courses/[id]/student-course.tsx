@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeftIcon } from "lucide-react";
 
+import { CourseReviews } from "@/components/courses/course-reviews";
 import { DataTable } from "@/components/dashboard/data-table";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { LinkButton } from "@/components/shared/link-button";
@@ -34,11 +35,18 @@ import { cn } from "@/lib/utils";
 import { QueryStatus } from "@/components/shared/query-status";
 import { getErrorStatus } from "@/redux/errors";
 import { useGetEnrollmentByCourseQuery } from "@/redux/features/enrollment/enrollment.api";
+import type { User } from "@/types";
 
 import StudentCourseLoading from "./loading";
 
-/** One of the student's courses, with its sessions and the meeting link. */
-export function StudentCourse({ courseId }: { courseId: string }) {
+type StudentCourseProps = {
+  courseId: string;
+  /** The logged-in student. */
+  user: Pick<User, "id" | "role">;
+};
+
+/** One of the student's courses, with its sessions, the meeting link and the reviews. */
+export function StudentCourse({ courseId, user }: StudentCourseProps) {
   const query = useGetEnrollmentByCourseQuery(courseId);
   // The student is not enrolled in this course.
   if (getErrorStatus(query.error) === 404) notFound();
@@ -95,10 +103,8 @@ export function StudentCourse({ courseId }: { courseId: string }) {
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  {/* A plain link, because next/link shows the loading page first and then
-                      does not scroll to the reviews. */}
                   <a
-                    href={`/courses/${course.id}#reviews`}
+                    href="#reviews"
                     className={cn(
                       buttonVariants({ variant: "outline" }),
                       "h-11 w-full"
@@ -228,6 +234,12 @@ export function StudentCourse({ courseId }: { courseId: string }) {
               className="prose"
               dangerouslySetInnerHTML={{ __html: wrapTables(course.outcomes) }}
             />
+          </section>
+
+          {/* scroll-mt keeps the heading below the sticky header when "Review course" opens #reviews. */}
+          <section id="reviews" className="flex scroll-mt-24 flex-col gap-4">
+            <h2 className="text-lg font-semibold">Reviews</h2>
+            <CourseReviews courseId={course.id} user={user} />
           </section>
         </div>
       </div>

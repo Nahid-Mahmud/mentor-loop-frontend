@@ -9,6 +9,8 @@ export const metadata: Metadata = { title: "Course schedule" };
 export default async function StudentCoursePage({
   params,
 }: PageProps<"/dashboard/student/courses/[id]">) {
-  const [{ id }] = await Promise.all([params, requireRole("student")]);
-  return <StudentCourse courseId={id} />;
+  const [{ id }, user] = await Promise.all([params, requireRole("student")]);
+  return (
+    <StudentCourse courseId={id} user={{ id: user.id, role: user.role }} />
+  );
 }

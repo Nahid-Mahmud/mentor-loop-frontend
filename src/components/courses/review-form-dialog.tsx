@@ -91,7 +91,7 @@ export function ReviewFormDialog({ courseId, review }: ReviewFormDialogProps) {
       </DialogTrigger>
       <DialogContent
         // "Write a review" disappears after the first review, so focus moves to the page content.
-        finalFocus={() => !!review || !isSuccess || focusPage("content")}
+        finalFocus={() => !!review || !isSuccess || focusPage()}
       >
         <form
           noValidate

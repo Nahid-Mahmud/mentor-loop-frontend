@@ -3,6 +3,7 @@ import {
   CircleUserIcon,
   LayoutDashboardIcon,
   ReceiptTextIcon,
+  StarIcon,
   TagsIcon,
   UsersIcon,
   type LucideIcon,
@@ -42,6 +43,11 @@ export const dashboardNav: Record<Role, DashboardLink[]> = {
       href: "/dashboard/instructor/students",
       label: "Students",
       icon: UsersIcon,
+    },
+    {
+      href: "/dashboard/instructor/reviews",
+      label: "My reviews",
+      icon: StarIcon,
     },
     {
       href: "/dashboard/instructor/profile",

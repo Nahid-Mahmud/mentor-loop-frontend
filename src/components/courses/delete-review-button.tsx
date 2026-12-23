@@ -58,7 +58,7 @@ export function DeleteReviewButton({ reviewId }: { reviewId: string }) {
       </AlertDialogTrigger>
       <AlertDialogContent
         // This button disappears after the change, so focus moves to the page content.
-        finalFocus={() => !isSuccess || focusPage("content")}
+        finalFocus={() => !isSuccess || focusPage()}
       >
         <AlertDialogHeader>
           <AlertDialogTitle>Delete your review?</AlertDialogTitle>
