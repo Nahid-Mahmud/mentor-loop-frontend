@@ -8,13 +8,15 @@ web
 
 ## Users
 
-- **Students (primary):** working professionals who are short on time and want to learn a specific skill to move up or change jobs. Their job here is to find a course that fits, check the instructor and remaining seats, enroll and pay, then keep track of their enrollments.
-- **Instructors:** create and manage their own courses, see who is enrolled in them, and mark paid enrollments as completed.
+- **Students (primary):** working professionals who are short on time and want to learn a specific skill to move up or change jobs. Their job here is to find a course that fits, check the instructor, the live session schedule and the remaining seats, enroll and pay, then keep track of their enrollments.
+- **Instructors:** create and manage their own courses, teach them in live sessions, see who is enrolled in them, and mark paid enrollments as completed.
 - **Admins:** see platform totals, manage users (change role, block) and review all payments.
 
 ## Product Purpose
 
 MentorLoop is a course enrollment web app. Students browse courses, pay online and enroll; instructors run their courses; admins oversee the platform.
+
+Courses are taught live. The instructor meets enrolled students in scheduled sessions on Zoom or Google Meet.
 
 It is also a hiring assessment project for a Web Instructor Trainee role. Success means the full enrollment flow works on the live site, every mandatory requirement in the brief is met, and the author can explain every file and decision.
 
@@ -24,7 +26,7 @@ Courses run as small batches with limited seats. Each course has a fixed seat co
 
 ## Operating Context
 
-- Students decide in short sessions, then return to check enrollment and payment status.
+- Students decide in short visits, then return to check enrollment and payment status.
 - Instructors and admins work mainly with tables, filters and status changes.
 - Reviewers will test the live site using a login for each role, and will open the code during an interview.
 
@@ -36,6 +38,8 @@ Planned scope; the UI is not built yet.
 - Email and password login plus Google login. JWT checked by the server on every private API.
 - Course listing with search, filter, sort and pagination, all kept in the URL.
 - Full CRUD on courses (by the owning instructor) and reviews (by the student who wrote them).
+- Each course has a platform (Zoom or Google Meet), start date, weekdays, start time, session length and number of sessions. Every time is shown with its time zone; all sessions use UTC.
+- The meeting link is private. Only the course's instructor and students with a Paid enrollment can see it, and the server enforces this. Public pages name the platform only.
 - Enrollment status: Pending, Paid, Completed, Cancelled.
 - No duplicate enrollment, and no enrollment in a full course.
 - Only paid or completed students can review a course, once each.
@@ -45,9 +49,9 @@ Planned scope; the UI is not built yet.
 - Must work on mobile, tablet and desktop, with loading, empty and error states.
 - Submission deadline: 24 December 2026, 11:59 PM.
 
-**Terms:** use "course", "enroll", "enrollment", "instructor", "student" and "seats". Do not swap in "class", "purchase", "teacher" or "slots".
+**Terms:** use "course", "enroll", "enrollment", "instructor", "student", "seats" and "live session". Do not swap in "class", "purchase", "buy", "teacher" or "slots". The button that starts enrollment says "Enroll".
 
-**Undecided:** payment gateway (Stripe test mode fits US dollar pricing), database (PostgreSQL or MongoDB) and hosting.
+**Undecided:** payment gateway (Stripe test mode fits US dollar pricing), database (PostgreSQL or MongoDB), hosting, and how a course gets its meeting link. The instructor can paste it, which is simpler, or the Zoom or Google Meet API can create it.
 
 ## Brand Commitments
 

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { Container } from "@/components/layout/container";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -61,7 +62,14 @@ export default function InstructorsPage() {
                       className="flex justify-between gap-4 py-4 first:pt-0 last:pb-0"
                     >
                       <div>
-                        <h3 className="font-medium">{course.title}</h3>
+                        <h3 className="font-medium">
+                          <Link
+                            href={`/courses/${course.id}`}
+                            className="rounded-sm text-primary outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+                          >
+                            {course.title}
+                          </Link>
+                        </h3>
                         <p className="text-sm text-muted-foreground">
                           {course.level} level
                         </p>

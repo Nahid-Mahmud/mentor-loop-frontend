@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 const steps = [
   {
     title: "Choose a course",
-    text: "Compare the price, level and seats left, and see who teaches it.",
+    text: "Compare the price, level and seats left, and check that the live sessions fit your week.",
   },
   {
     title: "Enroll",
@@ -14,7 +14,7 @@ const steps = [
   },
   {
     title: "Pay online",
-    text: "The status changes only after your payment is confirmed.",
+    text: "After your payment is confirmed, the status changes and you get the meeting link.",
     status: "Paid",
     statusColor: "bg-status-paid text-status-paid-foreground",
   },

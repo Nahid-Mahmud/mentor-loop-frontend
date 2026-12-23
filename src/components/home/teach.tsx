@@ -7,6 +7,10 @@ const instructorTasks = [
     text: "Create a course, set its price, level and number of seats, and edit it later.",
   },
   {
+    title: "Teach live",
+    text: "Choose Zoom or Google Meet, then set the start date, days and time of your sessions.",
+  },
+  {
     title: "See who enrolled",
     text: "Get a list of the students in each of your courses, with their payment status.",
   },

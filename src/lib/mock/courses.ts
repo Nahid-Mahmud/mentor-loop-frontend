@@ -17,6 +17,19 @@ export const courses: Course[] = [
     price: 120,
     totalSeats: 20,
     seatsTaken: 16,
+    schedule: {
+      platform: "Zoom",
+      startDate: "2027-01-11",
+      days: ["Monday", "Wednesday"],
+      startTime: "7:00 PM",
+      sessionMinutes: 90,
+      sessionCount: 8,
+    },
+    outcomes: [
+      "Split a screen into small components",
+      "Keep state in the right place",
+      "Load, show and update data from an API",
+    ],
     instructor: farhana,
   },
   {
@@ -29,6 +42,19 @@ export const courses: Course[] = [
     price: 80,
     totalSeats: 24,
     seatsTaken: 9,
+    schedule: {
+      platform: "Google Meet",
+      startDate: "2027-01-12",
+      days: ["Tuesday", "Thursday"],
+      startTime: "6:00 PM",
+      sessionMinutes: 60,
+      sessionCount: 8,
+    },
+    outcomes: [
+      "Filter and sort rows to find what you need",
+      "Group data to get totals and averages",
+      "Join tables without counting rows twice",
+    ],
     instructor: daniel,
   },
   {
@@ -41,6 +67,19 @@ export const courses: Course[] = [
     price: 90,
     totalSeats: 16,
     seatsTaken: 11,
+    schedule: {
+      platform: "Zoom",
+      startDate: "2027-01-18",
+      days: ["Monday", "Thursday"],
+      startTime: "1:00 PM",
+      sessionMinutes: 60,
+      sessionCount: 6,
+    },
+    outcomes: [
+      "Use spacing to show what belongs together",
+      "Choose readable type sizes and colors",
+      "Explain your design decisions to others",
+    ],
     instructor: meiLin,
   },
   {
@@ -53,6 +92,19 @@ export const courses: Course[] = [
     price: 110,
     totalSeats: 12,
     seatsTaken: 10,
+    schedule: {
+      platform: "Google Meet",
+      startDate: "2027-01-13",
+      days: ["Wednesday"],
+      startTime: "5:00 PM",
+      sessionMinutes: 90,
+      sessionCount: 6,
+    },
+    outcomes: [
+      "Run one-to-ones that help both people",
+      "Give clear feedback, including when it is hard",
+      "Hand over work without losing track of it",
+    ],
     instructor: lucas,
   },
   {
@@ -65,6 +117,19 @@ export const courses: Course[] = [
     price: 140,
     totalSeats: 18,
     seatsTaken: 7,
+    schedule: {
+      platform: "Zoom",
+      startDate: "2027-01-19",
+      days: ["Tuesday", "Thursday"],
+      startTime: "7:00 PM",
+      sessionMinutes: 90,
+      sessionCount: 8,
+    },
+    outcomes: [
+      "Plan routes and responses for a REST API",
+      "Add login and check roles on the server",
+      "Store and validate data in a database",
+    ],
     instructor: farhana,
   },
   {
@@ -77,6 +142,19 @@ export const courses: Course[] = [
     price: 95,
     totalSeats: 20,
     seatsTaken: 13,
+    schedule: {
+      platform: "Google Meet",
+      startDate: "2027-01-20",
+      days: ["Wednesday"],
+      startTime: "6:00 PM",
+      sessionMinutes: 60,
+      sessionCount: 5,
+    },
+    outcomes: [
+      "Match the chart type to the question",
+      "Remove labels and lines that do not help",
+      "Present one finding on one page",
+    ],
     instructor: daniel,
   },
   {
@@ -89,6 +167,19 @@ export const courses: Course[] = [
     price: 150,
     totalSeats: 15,
     seatsTaken: 15,
+    schedule: {
+      platform: "Zoom",
+      startDate: "2027-01-16",
+      days: ["Saturday"],
+      startTime: "3:00 PM",
+      sessionMinutes: 120,
+      sessionCount: 6,
+    },
+    outcomes: [
+      "Add types to a project one file at a time",
+      "Describe API data with safe types",
+      "Read and fix common compiler errors",
+    ],
     instructor: farhana,
   },
   {
@@ -101,6 +192,19 @@ export const courses: Course[] = [
     price: 100,
     totalSeats: 14,
     seatsTaken: 6,
+    schedule: {
+      platform: "Google Meet",
+      startDate: "2027-01-26",
+      days: ["Tuesday"],
+      startTime: "1:00 PM",
+      sessionMinutes: 90,
+      sessionCount: 6,
+    },
+    outcomes: [
+      "Write questions that do not lead the answer",
+      "Run an interview and take useful notes",
+      "Turn notes into design decisions",
+    ],
     instructor: meiLin,
   },
   {
@@ -113,6 +217,19 @@ export const courses: Course[] = [
     price: 105,
     totalSeats: 20,
     seatsTaken: 8,
+    schedule: {
+      platform: "Zoom",
+      startDate: "2027-02-02",
+      days: ["Tuesday"],
+      startTime: "5:00 PM",
+      sessionMinutes: 90,
+      sessionCount: 5,
+    },
+    outcomes: [
+      "Break a project into steps you can estimate",
+      "Agree on what is in scope and what is not",
+      "Notice delays early and adjust the plan",
+    ],
     instructor: lucas,
   },
   {
@@ -125,6 +242,19 @@ export const courses: Course[] = [
     price: 115,
     totalSeats: 22,
     seatsTaken: 17,
+    schedule: {
+      platform: "Google Meet",
+      startDate: "2027-02-01",
+      days: ["Monday", "Friday"],
+      startTime: "6:00 PM",
+      sessionMinutes: 60,
+      sessionCount: 10,
+    },
+    outcomes: [
+      "Read and write spreadsheet files with Python",
+      "Clean messy data with a short script",
+      "Repeat a monthly report with one command",
+    ],
     instructor: daniel,
   },
   {
@@ -137,6 +267,19 @@ export const courses: Course[] = [
     price: 160,
     totalSeats: 12,
     seatsTaken: 5,
+    schedule: {
+      platform: "Zoom",
+      startDate: "2027-01-30",
+      days: ["Saturday"],
+      startTime: "10:00 AM",
+      sessionMinutes: 120,
+      sessionCount: 5,
+    },
+    outcomes: [
+      "Name and organize shared colors and type",
+      "Build components that designers and developers both use",
+      "Agree on how the system changes over time",
+    ],
     instructor: meiLin,
   },
   {
@@ -149,6 +292,19 @@ export const courses: Course[] = [
     price: 130,
     totalSeats: 16,
     seatsTaken: 12,
+    schedule: {
+      platform: "Google Meet",
+      startDate: "2027-02-04",
+      days: ["Thursday"],
+      startTime: "5:00 PM",
+      sessionMinutes: 60,
+      sessionCount: 6,
+    },
+    outcomes: [
+      "Guide a group to a clear decision",
+      "Run meetings that end with next steps",
+      "Handle disagreement without formal authority",
+    ],
     instructor: lucas,
   },
 ];

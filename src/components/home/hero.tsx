@@ -25,9 +25,9 @@ export function Hero() {
             Small courses with a fixed number of seats
           </h1>
           <p className="max-w-[48ch] text-base leading-relaxed text-pretty text-muted-foreground">
-            Every course is led by a named instructor and stops enrolling when
-            the last seat is taken. See the price, level and seats left before
-            you enroll.
+            Every course is taught live on Zoom or Google Meet by a named
+            instructor, and stops enrolling when the last seat is taken. See the
+            price, schedule and seats left before you enroll.
           </p>
           <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
             <LinkButton href="/courses" className="h-11 px-5">
@@ -88,9 +88,18 @@ export function Hero() {
               </span>
             </div>
           </CardContent>
-          <CardFooter className="justify-between text-base font-medium tabular-nums">
-            <span>{formatSeatsLeft(course)}</span>
-            <span>{formatPrice(course.price)}</span>
+          <CardFooter className="flex-col items-stretch gap-4">
+            <div className="flex justify-between text-base font-medium tabular-nums">
+              <span>{formatSeatsLeft(course)}</span>
+              <span>{formatPrice(course.price)}</span>
+            </div>
+            <LinkButton
+              href={`/courses/${course.id}`}
+              variant="outline"
+              aria-label={`View details: ${course.title}`}
+            >
+              View details
+            </LinkButton>
           </CardFooter>
         </Card>
       </Container>

@@ -19,7 +19,7 @@ export function Categories() {
             return (
               <li key={id}>
                 <Link
-                  href={`/courses#${id}`}
+                  href={`/courses?category=${id}`}
                   className={cn(
                     "flex h-full flex-col gap-1 rounded-xl border border-transparent p-4 transition-colors outline-none hover:border-current focus-visible:ring-3 focus-visible:ring-ring/50 lg:min-h-44",
                     tint

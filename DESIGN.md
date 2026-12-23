@@ -287,7 +287,7 @@ The standard height is 40px. Table actions may be 32px on desktop. On touch scre
 
 ### Course card
 
-Show details in this order: image, category, title, instructor, level, price, seats left. Limit titles to two lines, and line up price and seats at the bottom of every card in a row. The title links to the course, and on hover the card border changes to `field-border`.
+Show details in this order: image, category, title, instructor, level, live platform with start date, price, seats left, then an outline "View details" button. Limit titles to two lines, and line up price and seats at the bottom of every card in a row. The button's link covers the whole card, so a card is one tab stop. On hover the card border changes to `field-border`. The Enroll button appears only on the course page.
 
 ### Seats left
 
@@ -295,7 +295,7 @@ Show the real number as plain text, such as "4 of 20 seats left". When none rema
 
 ### Enroll card
 
-Price comes first, then seats left, then the button.
+Price comes first, then seats left, then the button, then the live platform with the start date. The full schedule is in the page content, and every time is shown with its time zone.
 
 | Situation | Button | Message |
 | --- | --- | --- |

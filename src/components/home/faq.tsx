@@ -8,6 +8,11 @@ import {
 
 const questions = [
   {
+    question: "How do live sessions work?",
+    answer:
+      "Your instructor teaches at set times on Zoom or Google Meet. The course page shows the start date, days and time in UTC. You get the meeting link after your payment is confirmed.",
+  },
+  {
     question: "What happens when a course is full?",
     answer:
       "The course shows “Full” and you cannot enroll in it. Seat numbers are real, so a full course has no hidden places.",
