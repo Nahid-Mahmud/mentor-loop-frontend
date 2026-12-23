@@ -1,5 +1,7 @@
 import sanitizeHtml from "sanitize-html";
 
+import { wrapTables } from "@/lib/format";
+
 /**
  * Keeps only the tags the course editor can make, so the text cannot run scripts or
  * change the page. Use it every time before `dangerouslySetInnerHTML`. Server code only,
@@ -37,8 +39,5 @@ export function cleanHtml(html: string) {
     },
   });
 
-  // A wide table scrolls in its own box, so the page does not scroll sideways on phones.
-  return clean
-    .replaceAll("<table>", '<div class="overflow-x-auto"><table>')
-    .replaceAll("</table>", "</table></div>");
+  return wrapTables(clean);
 }

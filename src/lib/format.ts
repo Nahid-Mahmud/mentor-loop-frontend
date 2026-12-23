@@ -125,3 +125,10 @@ export function htmlToText(html: string) {
     .replace(/\s+/g, " ")
     .trim();
 }
+
+/** Puts each table in its own box that scrolls, so the page does not scroll sideways on phones. */
+export function wrapTables(html: string) {
+  return html
+    .replaceAll("<table>", '<div class="overflow-x-auto"><table>')
+    .replaceAll("</table>", "</table></div>");
+}
