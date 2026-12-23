@@ -1,18 +1,22 @@
 import type { Metadata } from "next";
 
-import { PaymentResult } from "@/components/courses/payment-result";
+import { PaymentSuccess } from "@/components/courses/payment-result";
+import { Container } from "@/components/layout/container";
+import { requireRole } from "@/lib/auth/session";
 
 export const metadata: Metadata = { title: "Payment status" };
 
 export default async function PaymentSuccessPage({
   searchParams,
 }: PageProps<"/payment/success">) {
-  const { enrollment } = await searchParams;
+  const [{ enrollment }] = await Promise.all([
+    searchParams,
+    requireRole("student"),
+  ]);
+
   return (
-    <PaymentResult
-      enrollmentId={enrollment}
-      pendingTitle="Payment not confirmed"
-      payLabel="Pay now"
-    />
+    <Container className="max-w-2xl py-12 lg:py-16">
+      <PaymentSuccess enrollmentId={String(enrollment)} />
+    </Container>
   );
 }
