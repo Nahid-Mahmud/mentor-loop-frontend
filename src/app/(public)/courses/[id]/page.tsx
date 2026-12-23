@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeftIcon } from "lucide-react";
 
+import { CourseReviews } from "@/components/courses/course-reviews";
 import { Container } from "@/components/layout/container";
 import { LinkButton } from "@/components/shared/link-button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -166,6 +167,14 @@ export default async function CoursePage({
             </p>
           </section>
         )}
+
+        {/* scroll-mt keeps the heading below the sticky navbar when a link opens #reviews. */}
+        <section id="reviews" className="flex scroll-mt-24 flex-col gap-4">
+          <h2 className="text-lg font-semibold">Reviews</h2>
+          <Suspense fallback={<Skeleton className="h-40" />}>
+            <CourseReviews courseId={course.id} />
+          </Suspense>
+        </section>
       </div>
     </Container>
   );

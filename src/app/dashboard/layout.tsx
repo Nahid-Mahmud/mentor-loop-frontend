@@ -8,7 +8,6 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
-import { Toaster } from "@/components/ui/toast";
 import { requireUser } from "@/lib/auth/session";
 
 export default function DashboardLayout({ children }: LayoutProps<"/dashboard">) {
@@ -37,7 +36,6 @@ export default function DashboardLayout({ children }: LayoutProps<"/dashboard">)
           </div>
         </SidebarInset>
       </SidebarProvider>
-      <Toaster />
     </>
   );
 }

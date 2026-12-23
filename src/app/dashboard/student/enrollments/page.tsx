@@ -6,6 +6,7 @@ import { DataTable } from "@/components/dashboard/data-table";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { LinkButton } from "@/components/shared/link-button";
 import { PageLinks } from "@/components/shared/page-links";
+import { buttonVariants } from "@/components/ui/button";
 import {
   Empty,
   EmptyContent,
@@ -26,6 +27,7 @@ import { courses } from "@/lib/mock/courses";
 import { enrollments } from "@/lib/mock/enrollments";
 import { meetingLinks } from "@/lib/mock/meeting-links";
 import { payments } from "@/lib/mock/payments";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Your enrollments" };
 
@@ -162,14 +164,18 @@ export default async function StudentEnrollmentsPage({
                       </span>
                     ))}
                   {course && enrollment.status === "completed" && (
-                    <LinkButton
+                    // A plain link, because next/link shows the loading page first and then
+                    // does not scroll to the reviews.
+                    <a
                       href={`/courses/${course.id}#reviews`}
-                      variant="outline"
                       aria-label={`Review ${course.title}`}
-                      className="h-8 px-3"
+                      className={cn(
+                        buttonVariants({ variant: "outline" }),
+                        "h-8 px-3 pointer-coarse:h-11"
+                      )}
                     >
                       Review course
-                    </LinkButton>
+                    </a>
                   )}
                 </TableCell>
               </TableRow>
