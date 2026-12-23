@@ -80,8 +80,13 @@ export function RegisterForm() {
     <form method="post" noValidate onSubmit={handleSubmit(onSubmit)}>
       {/* The ids start with the form's name because Next.js keeps the previous page hidden in the DOM. */}
       <FieldGroup>
-        <GoogleButton role={role} disabled={isSubmitting} />
-        <FieldSeparator>or</FieldSeparator>
+        {/* Instructors sign up with the form only. */}
+        {role !== "instructor" && (
+          <>
+            <GoogleButton role={role} disabled={isSubmitting} />
+            <FieldSeparator>or</FieldSeparator>
+          </>
+        )}
         <FieldSet>
           <FieldLegend id="role-label" variant="label">
             I want to
