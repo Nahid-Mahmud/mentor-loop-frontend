@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/empty";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import {
   TableBody,
   TableCell,
@@ -33,6 +34,12 @@ export const metadata: Metadata = { title: "Users" };
 const usersPage = "/dashboard/admin/users";
 const PAGE_SIZE = 10;
 
+const roleOptions = [
+  { value: "student", label: "Students" },
+  { value: "instructor", label: "Instructors" },
+  { value: "admin", label: "Admins" },
+] as const;
+
 export default async function AdminUsersPage({
   searchParams,
 }: PageProps<"/dashboard/admin/users">) {
@@ -43,9 +50,15 @@ export default async function AdminUsersPage({
 
   // ?search=a&search=b gives a list. Only one text is a valid search.
   const search = typeof params.search === "string" ? params.search.trim() : "";
+  // An unknown role in the URL is ignored, so it shows every role.
+  const roleFilter =
+    roleOptions.find(({ value }) => value === params.role)?.value ?? "";
+  const hasFilters = search !== "" || roleFilter !== "";
   const rows = users
-    .filter(({ name, email }) =>
-      `${name} ${email}`.toLowerCase().includes(search.toLowerCase())
+    .filter(
+      ({ name, email, role }) =>
+        `${name} ${email}`.toLowerCase().includes(search.toLowerCase()) &&
+        (!roleFilter || role === roleFilter)
     )
     .toSorted((a, b) => b.joinedAt.localeCompare(a.joinedAt));
 
@@ -57,10 +70,11 @@ export default async function AdminUsersPage({
   );
   const visibleRows = rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
-  // The link to another page, with the search kept.
+  // The link to another page, with the search and role kept.
   function pageHref(pageNumber: number) {
     const query = new URLSearchParams();
     if (search) query.set("search", search);
+    if (roleFilter) query.set("role", roleFilter);
     if (pageNumber > 1) query.set("page", String(pageNumber));
     return query.size > 0 ? `${usersPage}?${query}` : usersPage;
   }
@@ -73,8 +87,8 @@ export default async function AdminUsersPage({
 
       <Form
         action={usersPage}
-        // A new key resets the field when the URL changes, for example after "Clear" or Back.
-        key={search}
+        // A new key resets the fields when the URL changes, for example after "Clear" or Back.
+        key={`${roleFilter}:${search}`}
         className="flex flex-wrap items-end gap-4"
       >
         <Field className="w-full sm:w-80">
@@ -87,14 +101,30 @@ export default async function AdminUsersPage({
             className="h-10 pointer-coarse:h-11"
           />
         </Field>
+        <Field className="w-full sm:w-44">
+          <FieldLabel htmlFor="users-role">Role</FieldLabel>
+          <NativeSelect
+            id="users-role"
+            name="role"
+            defaultValue={roleFilter}
+            className="w-full [&_select]:h-10 pointer-coarse:[&_select]:h-11"
+          >
+            <NativeSelectOption value="">All roles</NativeSelectOption>
+            {roleOptions.map(({ value, label }) => (
+              <NativeSelectOption key={value} value={value}>
+                {label}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+        </Field>
         <div className="flex gap-2">
           <Button
             type="submit"
             className="h-10 px-4 hover:bg-primary-deep pointer-coarse:h-11"
           >
-            Search
+            Apply
           </Button>
-          {search && (
+          {hasFilters && (
             <LinkButton href={usersPage} variant="ghost">
               Clear
             </LinkButton>
@@ -107,11 +137,11 @@ export default async function AdminUsersPage({
           <EmptyHeader>
             <EmptyTitle>
               <h2 className="text-lg font-semibold">
-                No users match your search
+                No users match your filters
               </h2>
             </EmptyTitle>
             <EmptyDescription>
-              Check the spelling, or search for part of a name.
+              Check the spelling, or choose another role.
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
