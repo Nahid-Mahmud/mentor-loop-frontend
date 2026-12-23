@@ -39,3 +39,52 @@ export type Course = {
   outcomes: string[];
   instructor: Pick<Instructor, "id" | "name">;
 };
+
+export type Role = "student" | "instructor" | "admin";
+
+export type User = {
+  /** An instructor's user id is the same as their `Instructor` id. */
+  id: string;
+  name: string;
+  email: string;
+  role: Role;
+  isBlocked: boolean;
+  /** Year, month and day, such as "2026-09-14". */
+  joinedAt: string;
+};
+
+export type EnrollmentStatus = "pending" | "paid" | "completed" | "cancelled";
+
+export type Enrollment = {
+  id: string;
+  studentId: string;
+  courseId: string;
+  status: EnrollmentStatus;
+  /** Year, month and day, such as "2026-11-03". */
+  enrolledAt: string;
+};
+
+export type PaymentStatus = "pending" | "paid" | "failed";
+
+export type Payment = {
+  id: string;
+  enrollmentId: string;
+  /** From the payment gateway. Null until the student pays. */
+  transactionId: string | null;
+  /** Whole US dollars, saved here because the course price can change later. */
+  amount: number;
+  status: PaymentStatus;
+  /** Year, month and day, such as "2026-11-03". */
+  createdAt: string;
+};
+
+export type Review = {
+  id: string;
+  studentId: string;
+  courseId: string;
+  /** From 1 to 5. */
+  rating: number;
+  comment: string;
+  /** Year, month and day, such as "2026-12-10". */
+  createdAt: string;
+};
