@@ -16,10 +16,13 @@ export default function DashboardLayout({ children }: LayoutProps<"/dashboard">)
     <>
       <SkipLink href="#dashboard-content" />
       <SidebarProvider>
-        {/* The empty sidebar keeps the space while the user loads, so the page does not jump. */}
-        <Suspense fallback={<Sidebar />}>
-          <UserSidebar />
-        </Suspense>
+        {/* Only the content waits for the user. Sidebar has separate mobile and desktop HTML, so it
+            must stay outside Suspense, or phones get a hydration error. */}
+        <Sidebar>
+          <Suspense>
+            <UserSidebar />
+          </Suspense>
+        </Sidebar>
         {/* min-w-0 lets a wide table scroll in its own box instead of stretching the page. */}
         <SidebarInset className="min-w-0">
           <header className="sticky top-0 z-10 flex h-16 items-center border-b bg-background px-4 md:px-6">

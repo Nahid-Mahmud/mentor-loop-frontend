@@ -1,4 +1,4 @@
-import { LayoutDashboardIcon, type LucideIcon } from "lucide-react";
+import { BookOpenIcon, LayoutDashboardIcon, type LucideIcon } from "lucide-react";
 
 import type { Role } from "@/types";
 
@@ -14,6 +14,11 @@ export const dashboardNav: Record<Role, DashboardLink[]> = {
       href: "/dashboard/instructor",
       label: "Overview",
       icon: LayoutDashboardIcon,
+    },
+    {
+      href: "/dashboard/instructor/courses",
+      label: "Courses",
+      icon: BookOpenIcon,
     },
   ],
   admin: [

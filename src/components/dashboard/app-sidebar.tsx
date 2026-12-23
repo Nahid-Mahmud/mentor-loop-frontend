@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 
 import { UserMenu } from "@/components/layout/user-menu";
 import {
-  Sidebar,
   SidebarContent,
   SidebarFooter,
   SidebarGroup,
@@ -21,12 +20,13 @@ import { dashboardNav } from "@/config/dashboard-nav";
 import { siteConfig } from "@/config/site";
 import type { User } from "@/types";
 
+/** The content of the dashboard sidebar. The layout renders the Sidebar around it. */
 export function AppSidebar({ user }: { user: User }) {
   const pathname = usePathname();
   const { setOpenMobile } = useSidebar();
 
   return (
-    <Sidebar>
+    <>
       <SidebarHeader className="h-16 flex-row items-center justify-between border-b px-4">
         <Link
           href="/"
@@ -76,6 +76,6 @@ export function AppSidebar({ user }: { user: User }) {
       <SidebarFooter className="border-t">
         <UserMenu user={user} showName />
       </SidebarFooter>
-    </Sidebar>
+    </>
   );
 }
