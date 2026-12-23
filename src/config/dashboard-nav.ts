@@ -1,6 +1,7 @@
 import {
   BookOpenIcon,
   LayoutDashboardIcon,
+  ReceiptTextIcon,
   UsersIcon,
   type LucideIcon,
 } from "lucide-react";
@@ -13,6 +14,11 @@ type DashboardLink = { href: string; label: string; icon: LucideIcon };
 export const dashboardNav: Record<Role, DashboardLink[]> = {
   student: [
     { href: "/dashboard/student", label: "Overview", icon: LayoutDashboardIcon },
+    {
+      href: "/dashboard/student/enrollments",
+      label: "Enrollments",
+      icon: ReceiptTextIcon,
+    },
   ],
   instructor: [
     {

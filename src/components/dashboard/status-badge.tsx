@@ -1,7 +1,9 @@
 import { Badge } from "@/components/ui/badge";
-import type { EnrollmentStatus } from "@/types";
+import type { EnrollmentStatus, PaymentStatus } from "@/types";
 
-const statuses: Record<EnrollmentStatus, { label: string; color: string }> = {
+type Status = EnrollmentStatus | PaymentStatus;
+
+const statuses: Record<Status, { label: string; color: string }> = {
   pending: {
     label: "Pending",
     color: "bg-status-pending text-status-pending-foreground",
@@ -18,9 +20,13 @@ const statuses: Record<EnrollmentStatus, { label: string; color: string }> = {
     label: "Cancelled",
     color: "bg-status-cancelled text-status-cancelled-foreground",
   },
+  failed: {
+    label: "Failed",
+    color: "bg-status-cancelled text-status-cancelled-foreground",
+  },
 };
 
-export function StatusBadge({ status }: { status: EnrollmentStatus }) {
+export function StatusBadge({ status }: { status: Status }) {
   const { label, color } = statuses[status];
   return <Badge className={color}>{label}</Badge>;
 }
