@@ -1,0 +1,22 @@
+import { LayoutDashboardIcon, type LucideIcon } from "lucide-react";
+
+import type { Role } from "@/types";
+
+type DashboardLink = { href: string; label: string; icon: LucideIcon };
+
+/** The sidebar menu for each role. Add a link here when its page exists. */
+export const dashboardNav: Record<Role, DashboardLink[]> = {
+  student: [
+    { href: "/dashboard/student", label: "Overview", icon: LayoutDashboardIcon },
+  ],
+  instructor: [
+    {
+      href: "/dashboard/instructor",
+      label: "Overview",
+      icon: LayoutDashboardIcon,
+    },
+  ],
+  admin: [
+    { href: "/dashboard/admin", label: "Overview", icon: LayoutDashboardIcon },
+  ],
+};

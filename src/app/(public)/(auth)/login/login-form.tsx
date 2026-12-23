@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import Link from "next/link";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { LoaderCircleIcon } from "lucide-react";
@@ -17,33 +17,52 @@ import {
   FieldSeparator,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { login } from "@/lib/auth/actions";
 import { loginSchema, type LoginValues } from "@/lib/validations/auth";
 
+// These emails belong to users in src/lib/mock/users.ts.
+const demoLogins = [
+  { label: "Student", email: "student@example.com" },
+  { label: "Instructor", email: "instructor@example.com" },
+  { label: "Admin", email: "admin@example.com" },
+];
+
 export function LoginForm() {
+  const [isPending, startTransition] = useTransition();
   const [message, setMessage] = useState("");
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    setError,
+    formState: { errors },
   } = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: "", password: "" },
   });
 
-  async function onSubmit() {
+  function logIn(email: string) {
     setMessage("");
-    // Replace this delay with the login request when the backend exists.
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    setMessage("Your details look right, but login is not connected yet.");
+    // Set by proxy.ts when a guest opens a private page. The server checks that it is safe.
+    const redirectTo = new URLSearchParams(window.location.search).get(
+      "redirect"
+    );
+
+    startTransition(async () => {
+      // A successful login redirects, so a result means that it failed.
+      const result = await login(email, redirectTo);
+      if (result) {
+        setError("email", { message: result.error }, { shouldFocus: true });
+      }
+    });
   }
 
   return (
     // method="post" keeps the password out of the URL if someone submits before JavaScript loads.
-    <form method="post" noValidate onSubmit={handleSubmit(onSubmit)}>
+    <form method="post" noValidate onSubmit={handleSubmit(({ email }) => logIn(email))}>
       {/* The ids start with the form's name because Next.js keeps the previous page hidden in the DOM. */}
       <FieldGroup>
         <GoogleButton
-          disabled={isSubmitting}
+          disabled={isPending}
           onClick={() => setMessage("Google login is not connected yet.")}
         />
         <FieldSeparator>or</FieldSeparator>
@@ -79,16 +98,39 @@ export function LoginForm() {
         </Link>
         <Button
           type="submit"
-          disabled={isSubmitting}
+          disabled={isPending}
           className="h-10 w-full hover:bg-primary-deep pointer-coarse:h-11"
         >
-          {isSubmitting && <LoaderCircleIcon className="animate-spin" />}
-          {isSubmitting ? "Logging in" : "Log in"}
+          {isPending && <LoaderCircleIcon className="animate-spin" />}
+          {isPending ? "Logging in" : "Log in"}
         </Button>
         {/* Always on the page, so screen readers announce the text when it changes. */}
         <p role="status" className="min-h-5 text-sm">
           {message}
         </p>
+        <div
+          role="group"
+          aria-labelledby="login-demo-label"
+          className="flex flex-col gap-2"
+        >
+          <p id="login-demo-label" className="text-sm text-muted-foreground">
+            Try a demo account
+          </p>
+          <div className="grid grid-cols-3 gap-2">
+            {demoLogins.map(({ label, email }) => (
+              <Button
+                key={email}
+                type="button"
+                variant="outline"
+                disabled={isPending}
+                onClick={() => logIn(email)}
+                className="h-10 pointer-coarse:h-11"
+              >
+                {label}
+              </Button>
+            ))}
+          </div>
+        </div>
       </FieldGroup>
     </form>
   );

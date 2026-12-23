@@ -1,10 +1,13 @@
+import { Suspense } from "react";
 import Link from "next/link";
 
 import { Container } from "@/components/layout/container";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { NavLinks } from "@/components/layout/nav-links";
+import { UserMenu } from "@/components/layout/user-menu";
 import { LinkButton } from "@/components/shared/link-button";
 import { siteConfig } from "@/config/site";
+import { getSession } from "@/lib/auth/session";
 
 export function Navbar() {
   return (
@@ -20,17 +23,34 @@ export function Navbar() {
         <NavLinks className="hidden md:flex" />
 
         <div className="ml-auto flex items-center gap-2">
-          <div className="hidden items-center gap-2 md:flex">
-            <LinkButton href="/login" variant="ghost">
-              Log in
-            </LinkButton>
-            <LinkButton href="/register" variant="outline">
-              Sign up
-            </LinkButton>
-          </div>
-          <MobileNav />
+          {/* Only this part waits for the session cookie. The rest of the page stays static. */}
+          <Suspense>
+            <NavbarActions />
+          </Suspense>
         </div>
       </Container>
     </header>
+  );
+}
+
+async function NavbarActions() {
+  const user = await getSession();
+
+  return (
+    <>
+      {user ? (
+        <UserMenu user={user} />
+      ) : (
+        <div className="hidden items-center gap-2 md:flex">
+          <LinkButton href="/login" variant="ghost">
+            Log in
+          </LinkButton>
+          <LinkButton href="/register" variant="outline">
+            Sign up
+          </LinkButton>
+        </div>
+      )}
+      <MobileNav isLoggedIn={!!user} />
+    </>
   );
 }

@@ -16,7 +16,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 
-export function MobileNav() {
+export function MobileNav({ isLoggedIn }: { isLoggedIn: boolean }) {
   const [open, setOpen] = useState(false);
   const closeMenu = () => setOpen(false);
 
@@ -52,14 +52,16 @@ export function MobileNav() {
           <span className="sr-only">Close menu</span>
         </SheetClose>
         <NavLinks className="flex-col px-1" onNavigate={closeMenu} />
-        <SheetFooter>
-          <LinkButton href="/login" variant="ghost" onClick={closeMenu}>
-            Log in
-          </LinkButton>
-          <LinkButton href="/register" variant="outline" onClick={closeMenu}>
-            Sign up
-          </LinkButton>
-        </SheetFooter>
+        {!isLoggedIn && (
+          <SheetFooter>
+            <LinkButton href="/login" variant="ghost" onClick={closeMenu}>
+              Log in
+            </LinkButton>
+            <LinkButton href="/register" variant="outline" onClick={closeMenu}>
+              Sign up
+            </LinkButton>
+          </SheetFooter>
+        )}
       </SheetContent>
     </Sheet>
   );
