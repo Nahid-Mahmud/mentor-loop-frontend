@@ -18,7 +18,7 @@ export type CourseSchedule = {
   /** Year, month and day, such as "2027-01-11". */
   startDate: string;
   days: string[];
-  /** In UTC, such as "7:00 PM". */
+  /** In UTC, on a 24-hour clock, such as "19:00". */
   startTime: string;
   sessionMinutes: number;
   sessionCount: number;

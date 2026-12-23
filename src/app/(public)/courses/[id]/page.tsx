@@ -17,8 +17,10 @@ import {
 } from "@/components/ui/card";
 import {
   formatDate,
+  formatDays,
   formatPrice,
   formatSeatsLeft,
+  formatTime,
   getInitials,
 } from "@/lib/format";
 import { categories } from "@/lib/mock/categories";
@@ -57,7 +59,7 @@ export default async function CoursePage({
     { label: "Starts", value: formatDate(schedule.startDate) },
     {
       label: "Every week",
-      value: `${schedule.days.join(" and ")}, ${schedule.startTime} UTC`,
+      value: `${formatDays(schedule.days)}, ${formatTime(schedule.startTime)} UTC`,
     },
     {
       label: "Length",

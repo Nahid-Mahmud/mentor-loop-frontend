@@ -24,6 +24,24 @@ export function formatDate(date: string) {
   return dateFormatter.format(new Date(date));
 }
 
+const timeFormatter = new Intl.DateTimeFormat("en-US", {
+  hour: "numeric",
+  minute: "2-digit",
+  timeZone: "UTC",
+});
+
+/** "19:00" becomes "7:00 PM". */
+export function formatTime(time: string) {
+  return timeFormatter.format(new Date(`1970-01-01T${time}Z`));
+}
+
+const listFormatter = new Intl.ListFormat("en-GB");
+
+/** ["Monday", "Wednesday"] becomes "Monday and Wednesday". */
+export function formatDays(days: string[]) {
+  return listFormatter.format(days);
+}
+
 /** "4 of 20 seats left", or "Full" when no seats remain. */
 export function formatSeatsLeft({
   totalSeats,
