@@ -119,7 +119,8 @@ export function RichTextField({
           </TabsTrigger>
         </TabsList>
         {/* keepMounted keeps the undo history while Preview is open. */}
-        <TabsContent value="write" keepMounted>
+        {/* The editor inside takes the keyboard focus, so the panel does not need its own stop. */}
+        <TabsContent value="write" keepMounted tabIndex={-1}>
           <RichTextEditor
             value={value}
             onChange={onChange}
@@ -133,7 +134,7 @@ export function RichTextField({
         </TabsContent>
         <TabsContent
           value="preview"
-          className="min-h-60 rounded-lg border p-4 text-foreground"
+          className="min-h-60 rounded-lg border p-4 text-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           {previewContent}
         </TabsContent>

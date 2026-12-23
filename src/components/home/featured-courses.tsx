@@ -3,12 +3,12 @@ import { Container } from "@/components/layout/container";
 import { LinkButton } from "@/components/shared/link-button";
 import { courses } from "@/lib/mock/courses";
 
-// Six courses that still have seats. The first open course is skipped because the hero shows it.
-const featuredCourses = courses
-  .filter((course) => course.seatsTaken < course.totalSeats)
-  .slice(1, 7);
-
 export function FeaturedCourses() {
+  // Six courses that still have seats. The first open course is skipped because the hero shows it.
+  const featuredCourses = courses
+    .filter((course) => course.seatsTaken < course.totalSeats)
+    .slice(1, 7);
+
   return (
     <section>
       <Container className="flex flex-col gap-8 pb-16 lg:pb-24">

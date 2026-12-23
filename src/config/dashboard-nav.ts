@@ -39,5 +39,11 @@ export const dashboardNav: Record<Role, DashboardLink[]> = {
   ],
   admin: [
     { href: "/dashboard/admin", label: "Overview", icon: LayoutDashboardIcon },
+    { href: "/dashboard/admin/users", label: "Users", icon: UsersIcon },
+    {
+      href: "/dashboard/admin/payments",
+      label: "Payments",
+      icon: ReceiptTextIcon,
+    },
   ],
 };
