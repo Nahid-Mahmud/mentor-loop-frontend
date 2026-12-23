@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-/** Used by the category dialog and again on the server. */
+/** Used by the category dialog. The backend checks the same rules again. */
 export const categorySchema = z.object({
   name: z
     .string()

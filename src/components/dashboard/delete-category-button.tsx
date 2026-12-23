@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { LoaderCircleIcon } from "lucide-react";
 
 import {
@@ -16,7 +16,9 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
-import { deleteCategory } from "@/lib/categories/actions";
+import { focusPage } from "@/lib/focus-page";
+import { getErrorMessage } from "@/redux/errors";
+import { useDeleteCategoryMutation } from "@/redux/features/category/category.api";
 import type { Category } from "@/types";
 
 type DeleteCategoryButtonProps = {
@@ -32,27 +34,23 @@ export function DeleteCategoryButton({
   reasonId,
 }: DeleteCategoryButtonProps) {
   const [open, setOpen] = useState(false);
-  const [isPending, startTransition] = useTransition();
+  const [deleteCategory, { isLoading: isPending, isSuccess }] =
+    useDeleteCategoryMutation();
 
-  function handleDelete() {
-    startTransition(async () => {
-      try {
-        const result = await deleteCategory(category.id);
-        if (result?.error) {
-          toast.add({ title: result.error, type: "error" });
-        } else {
-          // The Delete button disappears with its row, so focus moves to the page content.
-          document.getElementById("dashboard-content")?.focus();
-          toast.add({ title: `"${category.name}" was deleted.`, type: "success" });
-        }
-      } catch {
-        toast.add({
-          title: "The category was not deleted. Check your connection and try again.",
-          type: "error",
-        });
-      }
-      setOpen(false);
-    });
+  async function handleDelete() {
+    try {
+      await deleteCategory(category.id).unwrap();
+      toast.add({ title: `"${category.name}" was deleted.`, type: "success" });
+    } catch (error) {
+      toast.add({
+        title: getErrorMessage(
+          error,
+          "The category was not deleted. Check your connection and try again."
+        ),
+        type: "error",
+      });
+    }
+    setOpen(false);
   }
 
   return (
@@ -72,7 +70,10 @@ export function DeleteCategoryButton({
       >
         Delete
       </AlertDialogTrigger>
-      <AlertDialogContent>
+      <AlertDialogContent
+        // This button disappears after the change, so focus moves to the page content.
+        finalFocus={() => !isSuccess || focusPage("dashboard-content")}
+      >
         <AlertDialogHeader>
           <AlertDialogTitle>Delete this category?</AlertDialogTitle>
           <AlertDialogDescription>
