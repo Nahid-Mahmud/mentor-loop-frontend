@@ -19,3 +19,12 @@ export function formatSeatsLeft({
   const seatsLeft = totalSeats - seatsTaken;
   return seatsLeft > 0 ? `${seatsLeft} of ${totalSeats} seats left` : "Full";
 }
+
+/** "Mei Lin Tan" becomes "ML". */
+export function getInitials(name: string) {
+  return name
+    .split(" ")
+    .map((word) => word[0])
+    .join("")
+    .slice(0, 2);
+}

@@ -1,6 +1,9 @@
+import Link from "next/link";
+
 import { Container } from "@/components/layout/container";
 import { LinkButton } from "@/components/shared/link-button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { getInitials } from "@/lib/format";
 import { courses } from "@/lib/mock/courses";
 import { instructors } from "@/lib/mock/instructors";
 
@@ -21,20 +24,25 @@ export function Instructors() {
             const count = courses.filter(
               (course) => course.instructor.id === id
             ).length;
-            // "Mei Lin Tan" becomes "ML".
-            const initials = name
-              .split(" ")
-              .map((word) => word[0])
-              .join("")
-              .slice(0, 2);
 
             return (
-              <li key={id} className="flex items-center gap-4 py-4">
+              <li
+                key={id}
+                className="relative flex items-center gap-4 py-4 transition-colors hover:bg-muted has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
+              >
                 <Avatar size="lg" aria-hidden="true">
-                  <AvatarFallback>{initials}</AvatarFallback>
+                  <AvatarFallback>{getInitials(name)}</AvatarFallback>
                 </Avatar>
                 <div className="flex-1 sm:grid sm:grid-cols-2 sm:items-center sm:gap-4">
-                  <h3 className="text-lg font-semibold">{name}</h3>
+                  <h3 className="text-lg font-semibold">
+                    {/* after:inset-0 stretches the link over the whole row. */}
+                    <Link
+                      href={`/instructors#${id}`}
+                      className="outline-none after:absolute after:inset-0"
+                    >
+                      {name}
+                    </Link>
+                  </h3>
                   <p className="text-sm text-muted-foreground">{expertise}</p>
                 </div>
                 <p className="text-sm tabular-nums">
