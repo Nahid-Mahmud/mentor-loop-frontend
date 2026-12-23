@@ -2,6 +2,7 @@ import {
   BookOpenIcon,
   LayoutDashboardIcon,
   ReceiptTextIcon,
+  TagsIcon,
   UsersIcon,
   type LucideIcon,
 } from "lucide-react";
@@ -45,6 +46,11 @@ export const dashboardNav: Record<Role, DashboardLink[]> = {
   admin: [
     { href: "/dashboard/admin", label: "Overview", icon: LayoutDashboardIcon },
     { href: "/dashboard/admin/users", label: "Users", icon: UsersIcon },
+    {
+      href: "/dashboard/admin/categories",
+      label: "Categories",
+      icon: TagsIcon,
+    },
     {
       href: "/dashboard/admin/payments",
       label: "Payments",

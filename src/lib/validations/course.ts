@@ -2,7 +2,6 @@ import { z } from "zod";
 
 import { levels, platforms, weekdays } from "@/config/courses";
 import { htmlToText } from "@/lib/format";
-import { categories } from "@/lib/mock/categories";
 
 const linkError =
   "Enter a full link that starts with https://, or leave this empty.";
@@ -11,6 +10,34 @@ const linkError =
 function wholeNumber(error: string) {
   return z.int(error).min(1, error);
 }
+
+// Only https: other kinds of links, such as "javascript:", can run code when clicked.
+const meetingLinkField = z.union(
+  [
+    z.literal(""),
+    z.url({
+      protocol: /^https$/,
+      hostname: z.regexes.domain,
+      error: linkError,
+    }),
+  ],
+  linkError
+);
+
+/** Used by the meeting link dialog and again on the server. */
+export const meetingLinkSchema = z
+  .object({
+    meetingLink: meetingLinkField,
+    /** Replaces the links of every session, not only the open one. */
+    applyToAll: z.boolean(),
+  })
+  // Without this, an empty field would remove every link of the course at once.
+  .refine(({ meetingLink, applyToAll }) => meetingLink || !applyToAll, {
+    path: ["meetingLink"],
+    error: "Enter the link to use for all sessions.",
+  });
+
+export type MeetingLinkValues = z.infer<typeof meetingLinkSchema>;
 
 /** Used by the course form and again on the server. The fields are in the same order as the form. */
 export const courseSchema = z
@@ -34,22 +61,9 @@ export const courseSchema = z
       .regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Choose a start time."),
     sessionMinutes: wholeNumber("Enter a whole number of minutes, 1 or more."),
     sessionCount: wholeNumber("Enter a whole number of sessions, 1 or more."),
-    // Only https: other kinds of links, such as "javascript:", can run code when clicked.
-    meetingLink: z.union(
-      [
-        z.literal(""),
-        z.url({
-          protocol: /^https$/,
-          hostname: z.regexes.domain,
-          error: linkError,
-        }),
-      ],
-      linkError
-    ),
-    category: z.enum(
-      categories.map(({ id }) => id),
-      "Choose a category."
-    ),
+    meetingLink: meetingLinkField,
+    // Admins can change the categories, so the server also checks that this one exists.
+    category: z.string("Choose a category.").min(1, "Choose a category."),
     level: z.enum(levels, "Choose a level."),
     price: wholeNumber("Enter a whole number of dollars, 1 or more."),
     totalSeats: wholeNumber("Enter a whole number of seats, 1 or more."),

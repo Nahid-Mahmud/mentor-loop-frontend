@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import { CourseForm } from "@/components/courses/course-form";
 import { requireRole } from "@/lib/auth/session";
+import { categories } from "@/lib/mock/categories";
 import { courses } from "@/lib/mock/courses";
 import { meetingLinks } from "@/lib/mock/meeting-links";
 import type { CourseValues } from "@/lib/validations/course";
@@ -29,6 +30,7 @@ export default async function EditCoursePage({
         Edit course
       </h1>
       <CourseForm
+        categories={categories}
         course={{
           id,
           values: {

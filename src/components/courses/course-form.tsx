@@ -25,8 +25,8 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { toast } from "@/components/ui/toast";
 import { levels, platforms, weekdays } from "@/config/courses";
 import { saveCourse } from "@/lib/courses/actions";
-import { categories } from "@/lib/mock/categories";
 import { courseSchema, type CourseValues } from "@/lib/validations/course";
+import type { Category } from "@/types";
 
 const listPage = "/dashboard/instructor/courses";
 const inputSize = "h-10 pointer-coarse:h-11";
@@ -40,12 +40,13 @@ const asNumber = {
 };
 
 type CourseFormProps = {
+  categories: Category[];
   /** The course to edit. Leave it out to create a new course. */
   course?: { id: string; values: CourseValues };
 };
 
 /** The ids start with "course-" because Next.js keeps the previous page hidden in the DOM. */
-export function CourseForm({ course }: CourseFormProps) {
+export function CourseForm({ categories, course }: CourseFormProps) {
   const router = useRouter();
   const {
     control,
@@ -366,8 +367,8 @@ export function CourseForm({ course }: CourseFormProps) {
                     />
                   ) : (
                     <FieldDescription id="course-meeting-link-help">
-                      Only you and students who paid can see this link. You can add
-                      it later.
+                      Used for every session without its own link. Only you and
+                      students who paid can see it. You can add it later.
                     </FieldDescription>
                   )}
                 </Field>

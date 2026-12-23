@@ -28,7 +28,7 @@ import { formatSessionDate, formatSessionTime } from "@/lib/format";
 import { categories } from "@/lib/mock/categories";
 import { courses } from "@/lib/mock/courses";
 import { enrollments } from "@/lib/mock/enrollments";
-import { meetingLinks } from "@/lib/mock/meeting-links";
+import { getMeetingLink } from "@/lib/mock/meeting-links";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "My courses" };
@@ -46,13 +46,17 @@ export default async function StudentCoursesPage() {
       const course = courses.find((course) => course.id === courseId);
       // A cancelled enrollment appears only in the transaction history.
       if (studentId !== user.id || status === "cancelled" || !course) return [];
+      const nextSession = findNextSession(getSessions(course.schedule));
       return {
         enrollmentId: id,
         status,
         course,
-        nextSession: findNextSession(getSessions(course.schedule)),
+        nextSession,
         // The link is private, so only paid students get it.
-        meetingLink: status === "paid" ? meetingLinks[courseId] : undefined,
+        meetingLink:
+          status === "paid"
+            ? getMeetingLink(courseId, nextSession?.number)
+            : undefined,
       };
     })
     .toSorted(

@@ -28,22 +28,15 @@ import { cleanHtml } from "@/lib/clean-html";
 import {
   findNextSession,
   getSessions,
-  type SessionStatus,
+  sessionLabels,
 } from "@/lib/courses/sessions";
 import { findActiveEnrollment } from "@/lib/enrollments/active-enrollment";
 import { formatSessionDate, formatSessionTime } from "@/lib/format";
 import { courses } from "@/lib/mock/courses";
-import { meetingLinks } from "@/lib/mock/meeting-links";
+import { getMeetingLink } from "@/lib/mock/meeting-links";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Course schedule" };
-
-const sessionLabels: Record<SessionStatus, string> = {
-  finished: "Finished",
-  live: "Live now",
-  next: "Next",
-  upcoming: "Upcoming",
-};
 
 export default async function StudentCoursePage({
   params,
@@ -60,7 +53,9 @@ export default async function StudentCoursePage({
   const nextSession = findNextSession(sessions);
   // The link is private, so only paid students get it.
   const meetingLink =
-    enrollment.status === "paid" ? meetingLinks[course.id] : undefined;
+    enrollment.status === "paid"
+      ? getMeetingLink(course.id, nextSession?.number)
+      : undefined;
 
   return (
     <>

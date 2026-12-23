@@ -56,3 +56,10 @@ export function getSessions(schedule: CourseSchedule) {
 export function findNextSession(sessions: ReturnType<typeof getSessions>) {
   return sessions.find(({ status }) => status === "live" || status === "next");
 }
+
+export const sessionLabels: Record<SessionStatus, string> = {
+  finished: "Finished",
+  live: "Live now",
+  next: "Next",
+  upcoming: "Upcoming",
+};

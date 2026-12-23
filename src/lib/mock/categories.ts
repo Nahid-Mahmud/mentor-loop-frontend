@@ -1,11 +1,4 @@
-import type { CourseCategory } from "@/types";
-
-type Category = {
-  id: CourseCategory;
-  name: string;
-  topics: string;
-  tint: string;
-};
+import type { Category } from "@/types";
 
 // Sample categories. The backend can send id, name and topics.
 // Keep tint in the frontend: Tailwind only creates classes it finds in this code.

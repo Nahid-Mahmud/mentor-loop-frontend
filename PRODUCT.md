@@ -10,7 +10,7 @@ web
 
 - **Students (primary):** working professionals who are short on time and want to learn a specific skill to move up or change jobs. Their job here is to find a course that fits, check the instructor, the live session schedule and the remaining seats, enroll and pay, then keep track of their enrollments.
 - **Instructors:** create and manage their own courses, teach them in live sessions, see who is enrolled in them, and mark paid enrollments as completed.
-- **Admins:** see platform totals, manage users (change role, block) and review all payments.
+- **Admins:** see platform totals, manage users (change role, block), manage course categories and review all payments.
 
 ## Product Purpose
 

@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { levels } from "@/config/courses";
 import { categories } from "@/lib/mock/categories";
-import type { CourseCategory, CourseLevel } from "@/types";
+import type { CourseLevel } from "@/types";
 
 export const sortOptions = [
   { value: "price-asc", label: "Price: low to high" },
@@ -18,7 +18,7 @@ export const sortOptions = [
 /** An empty string means the filter is not used. */
 export type Filters = {
   search: string;
-  category: CourseCategory | "";
+  category: string;
   level: CourseLevel | "";
   sort: (typeof sortOptions)[number]["value"] | "";
 };

@@ -1,8 +1,11 @@
-export type CourseCategory =
-  | "web-development"
-  | "data"
-  | "design"
-  | "leadership";
+export type Category = {
+  id: string;
+  name: string;
+  /** A short line of examples, shown on the home page. */
+  topics: string;
+  /** Tailwind classes for the background and text color. */
+  tint: string;
+};
 
 export type CourseLevel = "Beginner" | "Intermediate" | "Advanced";
 
@@ -28,7 +31,8 @@ export type Course = {
   id: string;
   title: string;
   description: string;
-  category: CourseCategory;
+  /** The id of a `Category`. */
+  category: string;
   level: CourseLevel;
   /** Whole US dollars. */
   price: number;

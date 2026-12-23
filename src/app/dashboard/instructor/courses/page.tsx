@@ -21,7 +21,6 @@ import {
 import { requireRole } from "@/lib/auth/session";
 import { formatDate, formatPrice } from "@/lib/format";
 import { courses } from "@/lib/mock/courses";
-import { meetingLinks } from "@/lib/mock/meeting-links";
 
 export const metadata: Metadata = { title: "Your courses" };
 
@@ -74,7 +73,6 @@ export default async function InstructorCoursesPage() {
                 <TableHead>Starts</TableHead>
                 <TableHead className="text-right">Price</TableHead>
                 <TableHead className="text-right">Seats taken</TableHead>
-                <TableHead>Meeting link</TableHead>
                 <TableHead>Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -82,7 +80,10 @@ export default async function InstructorCoursesPage() {
               {ownCourses.map((course) => (
                 <TableRow key={course.id}>
                   <TableCell>
-                    <Link href={`/courses/${course.id}`} className={linkStyle}>
+                    <Link
+                      href={`/dashboard/instructor/courses/${course.id}`}
+                      className={linkStyle}
+                    >
                       {course.title}
                     </Link>
                   </TableCell>
@@ -100,23 +101,6 @@ export default async function InstructorCoursesPage() {
                     >
                       {course.seatsTaken} of {course.totalSeats}
                     </Link>
-                  </TableCell>
-                  <TableCell>
-                    {meetingLinks[course.id] ? (
-                      <a
-                        href={meetingLinks[course.id]}
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label={`Open the meeting for ${course.title} in a new tab`}
-                        className={linkStyle}
-                      >
-                        Open
-                      </a>
-                    ) : (
-                      <span className="text-muted-foreground">
-                        Not added yet
-                      </span>
-                    )}
                   </TableCell>
                   <TableCell>
                     <div className="flex gap-2">
