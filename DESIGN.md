@@ -247,8 +247,8 @@ Geist is the only typeface. Hierarchy comes from size and weight.
 - **Container:** 1200px maximum. Side padding is 16px on mobile, 24px on tablet and 32px on desktop.
 - **Course grid:** 1 column on mobile, 2 from 640px, 3 from 1024px, with a 24px gap.
 - **Course details:** one column on mobile. From 1024px, the content sits beside a 360px enroll card that stays in view while scrolling.
-- **Dashboards:** sidebar and content from 768px. Below that, the sidebar becomes a drawer.
-- **Forms:** one column. Login and register are 400px wide at most; course forms are 640px.
+- **Dashboards:** sidebar and content from 768px. The content fills the full width, without the 1200px maximum. Below that, the sidebar becomes a drawer.
+- **Forms:** login and register are one column, 400px wide at most. The course form fills the dashboard: one column on small screens, and from 1280px a second 360px column with category, price and the save button, which stays in view while scrolling.
 - **Spacing:** 8px between related items, 16px inside cards, 24px between groups. Home page sections use 64px on mobile and 96px on desktop.
 
 Check every page at 375px, 768px and 1280px. The page itself never scrolls sideways; wide tables scroll inside their own box.

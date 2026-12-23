@@ -20,7 +20,10 @@ export function Navbar() {
           {siteConfig.name}
         </Link>
 
-        <NavLinks className="hidden md:flex" />
+        {/* NavLinks reads the URL, which is not known yet when Next.js prepares the page for a new course. */}
+        <Suspense>
+          <NavLinks className="hidden md:flex" />
+        </Suspense>
 
         <div className="ml-auto flex items-center gap-2">
           {/* Only this part waits for the session cookie. The rest of the page stays static. */}

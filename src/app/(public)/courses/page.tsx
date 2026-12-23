@@ -4,7 +4,6 @@ import type { Metadata } from "next";
 import { CourseCard } from "@/components/courses/course-card";
 import {
   CourseFilters,
-  levels,
   sortOptions,
   type Filters,
 } from "@/components/courses/course-filters";
@@ -23,6 +22,8 @@ import {
   PaginationItem,
 } from "@/components/ui/pagination";
 import { Skeleton } from "@/components/ui/skeleton";
+import { levels } from "@/config/courses";
+import { htmlToText } from "@/lib/format";
 import { categories } from "@/lib/mock/categories";
 import { courses } from "@/lib/mock/courses";
 import type { Course } from "@/types";
@@ -173,9 +174,11 @@ function filterCourses({ search, category, level, sort }: Filters) {
     (course) =>
       (!category || course.category === category) &&
       (!level || course.level === level) &&
-      [course.title, course.description, course.instructor.name].some((text) =>
-        text.toLowerCase().includes(word)
-      )
+      [
+        course.title,
+        htmlToText(course.description),
+        course.instructor.name,
+      ].some((text) => text.toLowerCase().includes(word))
   );
 
   if (sort === "price-asc") matches.sort((a, b) => a.price - b.price);

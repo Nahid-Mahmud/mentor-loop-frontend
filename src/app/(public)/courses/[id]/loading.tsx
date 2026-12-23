@@ -13,10 +13,13 @@ export default function CourseLoading() {
         <Skeleton className="h-5 w-28" />
         <Skeleton className="h-9 w-4/5" />
         <Skeleton className="h-5 w-3/5" />
-        <Skeleton className="h-12" />
       </div>
       <Skeleton className="h-44 rounded-xl lg:col-start-2 lg:row-span-2 lg:row-start-1" />
-      <Skeleton className="h-64" />
+      <div className="flex flex-col gap-4">
+        <Skeleton className="h-7 w-44" />
+        <Skeleton className="h-14" />
+        <Skeleton className="mt-6 h-64" />
+      </div>
     </Container>
   );
 }

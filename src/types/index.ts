@@ -35,8 +35,8 @@ export type Course = {
   totalSeats: number;
   seatsTaken: number;
   schedule: CourseSchedule;
-  /** What a student can do after the course. */
-  outcomes: string[];
+  /** What a student can do after the course, as HTML. */
+  outcomes: string;
   instructor: Pick<Instructor, "id" | "name">;
 };
 

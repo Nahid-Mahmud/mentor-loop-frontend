@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeftIcon, CheckIcon } from "lucide-react";
+import { ArrowLeftIcon } from "lucide-react";
 
 import { Container } from "@/components/layout/container";
 import { LinkButton } from "@/components/shared/link-button";
@@ -15,6 +15,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { cleanHtml } from "@/lib/clean-html";
 import {
   formatDate,
   formatDays,
@@ -22,6 +23,7 @@ import {
   formatSeatsLeft,
   formatTime,
   getInitials,
+  htmlToText,
 } from "@/lib/format";
 import { categories } from "@/lib/mock/categories";
 import { courses } from "@/lib/mock/courses";
@@ -39,7 +41,7 @@ export async function generateMetadata({
   const { id } = await params;
   const course = courses.find((course) => course.id === id);
   if (!course) return { title: "Course not found" };
-  return { title: course.title, description: course.description };
+  return { title: course.title, description: htmlToText(course.description) };
 }
 
 export default async function CoursePage({
@@ -68,7 +70,7 @@ export default async function CoursePage({
   ];
 
   return (
-    // On mobile the enroll card follows the description. From 1024px it is the right column.
+    // On mobile the enroll card follows the title. From 1024px it is the right column.
     <Container className="grid gap-x-16 gap-y-10 py-12 lg:grid-cols-[1fr_360px] lg:grid-rows-[auto_1fr] lg:py-16">
       <div className="flex flex-col items-start gap-4">
         <Link
@@ -86,9 +88,6 @@ export default async function CoursePage({
         </h1>
         <p className="text-sm text-muted-foreground">
           {course.level} level, taught by {course.instructor.name}
-        </p>
-        <p className="max-w-[65ch] leading-relaxed text-pretty">
-          {course.description}
         </p>
       </div>
 
@@ -130,6 +129,14 @@ export default async function CoursePage({
 
       <div className="flex flex-col gap-10">
         <section className="flex flex-col gap-4">
+          <h2 className="text-lg font-semibold">About this course</h2>
+          <div
+            className="prose"
+            dangerouslySetInnerHTML={{ __html: cleanHtml(course.description) }}
+          />
+        </section>
+
+        <section className="flex flex-col gap-4">
           <h2 className="text-lg font-semibold">Live sessions</h2>
           <dl className="divide-y border-y text-sm">
             {scheduleRows.map(({ label, value }) => (
@@ -146,17 +153,10 @@ export default async function CoursePage({
 
         <section className="flex flex-col gap-4">
           <h2 className="text-lg font-semibold">What you will learn</h2>
-          <ul className="flex flex-col gap-3">
-            {course.outcomes.map((outcome) => (
-              <li key={outcome} className="flex gap-3">
-                <CheckIcon
-                  className="mt-1 size-4 shrink-0 text-primary"
-                  aria-hidden="true"
-                />
-                {outcome}
-              </li>
-            ))}
-          </ul>
+          <div
+            className="prose"
+            dangerouslySetInnerHTML={{ __html: cleanHtml(course.outcomes) }}
+          />
         </section>
 
         {instructor && (

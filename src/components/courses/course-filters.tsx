@@ -5,10 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { levels } from "@/config/courses";
 import { categories } from "@/lib/mock/categories";
 import type { CourseCategory, CourseLevel } from "@/types";
-
-export const levels: CourseLevel[] = ["Beginner", "Intermediate", "Advanced"];
 
 export const sortOptions = [
   { value: "price-asc", label: "Price: low to high" },

@@ -25,11 +25,11 @@ export const courses: Course[] = [
       sessionMinutes: 90,
       sessionCount: 8,
     },
-    outcomes: [
-      "Split a screen into small components",
-      "Keep state in the right place",
-      "Load, show and update data from an API",
-    ],
+    outcomes: `<ul>
+      <li>Split a screen into small components</li>
+      <li>Keep state in the right place</li>
+      <li>Load, show and update data from an API</li>
+    </ul>`,
     instructor: farhana,
   },
   {
@@ -50,11 +50,11 @@ export const courses: Course[] = [
       sessionMinutes: 60,
       sessionCount: 8,
     },
-    outcomes: [
-      "Filter and sort rows to find what you need",
-      "Group data to get totals and averages",
-      "Join tables without counting rows twice",
-    ],
+    outcomes: `<ul>
+      <li>Filter and sort rows to find what you need</li>
+      <li>Group data to get totals and averages</li>
+      <li>Join tables without counting rows twice</li>
+    </ul>`,
     instructor: daniel,
   },
   {
@@ -75,11 +75,11 @@ export const courses: Course[] = [
       sessionMinutes: 60,
       sessionCount: 6,
     },
-    outcomes: [
-      "Use spacing to show what belongs together",
-      "Choose readable type sizes and colors",
-      "Explain your design decisions to others",
-    ],
+    outcomes: `<ul>
+      <li>Use spacing to show what belongs together</li>
+      <li>Choose readable type sizes and colors</li>
+      <li>Explain your design decisions to others</li>
+    </ul>`,
     instructor: meiLin,
   },
   {
@@ -100,11 +100,11 @@ export const courses: Course[] = [
       sessionMinutes: 90,
       sessionCount: 6,
     },
-    outcomes: [
-      "Run one-to-ones that help both people",
-      "Give clear feedback, including when it is hard",
-      "Hand over work without losing track of it",
-    ],
+    outcomes: `<ul>
+      <li>Run one-to-ones that help both people</li>
+      <li>Give clear feedback, including when it is hard</li>
+      <li>Hand over work without losing track of it</li>
+    </ul>`,
     instructor: lucas,
   },
   {
@@ -125,11 +125,11 @@ export const courses: Course[] = [
       sessionMinutes: 90,
       sessionCount: 8,
     },
-    outcomes: [
-      "Plan routes and responses for a REST API",
-      "Add login and check roles on the server",
-      "Store and validate data in a database",
-    ],
+    outcomes: `<ul>
+      <li>Plan routes and responses for a REST API</li>
+      <li>Add login and check roles on the server</li>
+      <li>Store and validate data in a database</li>
+    </ul>`,
     instructor: farhana,
   },
   {
@@ -150,11 +150,11 @@ export const courses: Course[] = [
       sessionMinutes: 60,
       sessionCount: 5,
     },
-    outcomes: [
-      "Match the chart type to the question",
-      "Remove labels and lines that do not help",
-      "Present one finding on one page",
-    ],
+    outcomes: `<ul>
+      <li>Match the chart type to the question</li>
+      <li>Remove labels and lines that do not help</li>
+      <li>Present one finding on one page</li>
+    </ul>`,
     instructor: daniel,
   },
   {
@@ -175,11 +175,11 @@ export const courses: Course[] = [
       sessionMinutes: 120,
       sessionCount: 6,
     },
-    outcomes: [
-      "Add types to a project one file at a time",
-      "Describe API data with safe types",
-      "Read and fix common compiler errors",
-    ],
+    outcomes: `<ul>
+      <li>Add types to a project one file at a time</li>
+      <li>Describe API data with safe types</li>
+      <li>Read and fix common compiler errors</li>
+    </ul>`,
     instructor: farhana,
   },
   {
@@ -200,11 +200,11 @@ export const courses: Course[] = [
       sessionMinutes: 90,
       sessionCount: 6,
     },
-    outcomes: [
-      "Write questions that do not lead the answer",
-      "Run an interview and take useful notes",
-      "Turn notes into design decisions",
-    ],
+    outcomes: `<ul>
+      <li>Write questions that do not lead the answer</li>
+      <li>Run an interview and take useful notes</li>
+      <li>Turn notes into design decisions</li>
+    </ul>`,
     instructor: meiLin,
   },
   {
@@ -225,11 +225,11 @@ export const courses: Course[] = [
       sessionMinutes: 90,
       sessionCount: 5,
     },
-    outcomes: [
-      "Break a project into steps you can estimate",
-      "Agree on what is in scope and what is not",
-      "Notice delays early and adjust the plan",
-    ],
+    outcomes: `<ul>
+      <li>Break a project into steps you can estimate</li>
+      <li>Agree on what is in scope and what is not</li>
+      <li>Notice delays early and adjust the plan</li>
+    </ul>`,
     instructor: lucas,
   },
   {
@@ -250,11 +250,11 @@ export const courses: Course[] = [
       sessionMinutes: 60,
       sessionCount: 10,
     },
-    outcomes: [
-      "Read and write spreadsheet files with Python",
-      "Clean messy data with a short script",
-      "Repeat a monthly report with one command",
-    ],
+    outcomes: `<ul>
+      <li>Read and write spreadsheet files with Python</li>
+      <li>Clean messy data with a short script</li>
+      <li>Repeat a monthly report with one command</li>
+    </ul>`,
     instructor: daniel,
   },
   {
@@ -275,11 +275,11 @@ export const courses: Course[] = [
       sessionMinutes: 120,
       sessionCount: 5,
     },
-    outcomes: [
-      "Name and organize shared colors and type",
-      "Build components that designers and developers both use",
-      "Agree on how the system changes over time",
-    ],
+    outcomes: `<ul>
+      <li>Name and organize shared colors and type</li>
+      <li>Build components that designers and developers both use</li>
+      <li>Agree on how the system changes over time</li>
+    </ul>`,
     instructor: meiLin,
   },
   {
@@ -300,11 +300,11 @@ export const courses: Course[] = [
       sessionMinutes: 60,
       sessionCount: 6,
     },
-    outcomes: [
-      "Guide a group to a clear decision",
-      "Run meetings that end with next steps",
-      "Handle disagreement without formal authority",
-    ],
+    outcomes: `<ul>
+      <li>Guide a group to a clear decision</li>
+      <li>Run meetings that end with next steps</li>
+      <li>Handle disagreement without formal authority</li>
+    </ul>`,
     instructor: lucas,
   },
 ];

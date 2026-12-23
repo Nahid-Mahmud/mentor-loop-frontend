@@ -31,7 +31,7 @@ export default function DashboardLayout({ children }: LayoutProps<"/dashboard">)
           <div
             id="dashboard-content"
             tabIndex={-1}
-            className="mx-auto flex w-full max-w-[1200px] flex-col gap-6 px-4 py-8 outline-none md:px-6 lg:px-8"
+            className="flex w-full flex-col gap-6 px-4 py-8 outline-none md:px-6 lg:px-8"
           >
             {children}
           </div>

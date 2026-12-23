@@ -59,3 +59,18 @@ export function getInitials(name: string) {
     .join("")
     .slice(0, 2);
 }
+
+/** Removes the tags from text made with the course editor, for search, page metadata and validation. */
+export function htmlToText(html: string) {
+  return html
+    .replace(/<br\s*\/?>|<\/(p|li|h[1-6]|t[dh])>/gi, " ")
+    .replace(/<[^>]*>/g, "")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, "&")
+    .replace(/\s+/g, " ")
+    .trim();
+}
