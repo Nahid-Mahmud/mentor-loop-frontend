@@ -272,6 +272,10 @@ These values come from the shadcn radius scale with `--radius` set to `0.5rem`.
 
 Build with the shadcn components in `src/components/ui`, and **never edit the files in that folder**. When the whole site needs a different look, change a theme token in `src/app/globals.css`, or wrap the component once in `src/components/shared` and use the wrapper everywhere. `LinkButton` is an example.
 
+### Logo
+
+The mark is one white line on a teal square: an "M" whose middle crosses over into a loop. Use the `Logo` component, which puts the mark beside the name. Do not recolor, stretch or outline it. The same drawing is in `src/app/icon.svg`, `favicon.ico` and `apple-icon.png`, so change them together.
+
 ### Buttons
 
 - **Primary:** the main action, such as "Enroll", "Pay" or "Save course".

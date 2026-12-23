@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { Container } from "@/components/layout/container";
+import { Logo } from "@/components/shared/logo";
 import { publicNav, siteConfig } from "@/config/site";
 
 export function Footer() {
@@ -8,9 +9,7 @@ export function Footer() {
     <footer className="border-t">
       <Container className="flex flex-col gap-8 py-12 md:flex-row md:justify-between">
         <div className="flex flex-col gap-2">
-          <p className="text-lg font-semibold tracking-tight">
-            {siteConfig.name}
-          </p>
+          <Logo />
           <p className="max-w-[48ch] text-sm text-muted-foreground">
             {siteConfig.description}
           </p>

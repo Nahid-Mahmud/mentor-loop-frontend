@@ -6,7 +6,7 @@ import { MobileNav } from "@/components/layout/mobile-nav";
 import { NavLinks } from "@/components/layout/nav-links";
 import { UserMenu } from "@/components/layout/user-menu";
 import { LinkButton } from "@/components/shared/link-button";
-import { siteConfig } from "@/config/site";
+import { Logo } from "@/components/shared/logo";
 import { getSession } from "@/lib/auth/session";
 
 export function Navbar() {
@@ -15,9 +15,9 @@ export function Navbar() {
       <Container className="flex h-16 items-center gap-8">
         <Link
           href="/"
-          className="inline-flex h-11 items-center rounded-lg text-lg font-semibold tracking-tight outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="inline-flex h-11 items-center rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
-          {siteConfig.name}
+          <Logo />
         </Link>
 
         {/* NavLinks reads the URL, which is not known yet when Next.js prepares the page for a new course. */}

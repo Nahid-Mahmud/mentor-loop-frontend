@@ -56,7 +56,8 @@ Planned scope; the UI is not built yet.
 ## Brand Commitments
 
 - Name: MentorLoop.
-- No logo, brand colors or voice guidelines exist yet.
+- Logo: an "M" drawn with one line that forms a loop, white on teal. See DESIGN.md.
+- No voice guidelines exist yet.
 
 ## Evidence on Hand
 
