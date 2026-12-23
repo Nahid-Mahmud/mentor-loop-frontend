@@ -6,7 +6,7 @@ import type { ApiResponse } from "@/redux/types";
 export class ApiError extends Error {
   constructor(
     message: string,
-    readonly status: number
+    readonly status: number,
   ) {
     super(message);
     this.name = "ApiError";
@@ -19,17 +19,15 @@ export class ApiError extends Error {
  */
 export async function apiFetch<T extends ApiResponse<unknown>>(
   path: string,
-  { cookies }: { cookies?: string } = {}
+  { cookies }: { cookies?: string } = {},
 ): Promise<T> {
   const response = await fetch(`${process.env.BACKEND_URL}${path}`, {
     headers: cookies ? { Cookie: cookies } : undefined,
+    credentials: "include",
   });
   const body = await response.json().catch(() => null);
   if (!response.ok || !body) {
-    throw new ApiError(
-      body?.message ?? `The backend sent no JSON for ${path}.`,
-      response.status
-    );
+    throw new ApiError(body?.message ?? `The backend sent no JSON for ${path}.`, response.status);
   }
   return body;
 }
