@@ -1,40 +1,59 @@
+"use client";
+
 import { StarIcon } from "lucide-react";
 
 import { DeleteReviewButton } from "@/components/courses/delete-review-button";
 import { ReviewFormDialog } from "@/components/courses/review-form-dialog";
+import { QueryStatus } from "@/components/shared/query-status";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { getSession } from "@/lib/auth/session";
-import { findActiveEnrollment } from "@/lib/enrollments/active-enrollment";
+import { Skeleton } from "@/components/ui/skeleton";
 import { formatDate, getInitials } from "@/lib/format";
-import { reviews } from "@/lib/mock/reviews";
-import { users } from "@/lib/mock/users";
+import { useGetEnrollmentByCourseQuery } from "@/redux/features/enrollment/enrollment.api";
+import { useGetCourseReviewsQuery } from "@/redux/features/review/review.api";
+import type { User } from "@/types";
+
+type CourseReviewsProps = {
+  courseId: string;
+  /** The logged-in user, or null for a guest. */
+  user: Pick<User, "id" | "role"> | null;
+};
 
 /** The reviews of a course, with the student's own review first. */
-export async function CourseReviews({ courseId }: { courseId: string }) {
-  const user = await getSession();
+export function CourseReviews({ courseId, user }: CourseReviewsProps) {
+  const query = useGetCourseReviewsQuery(courseId);
+  // Fails with status 404 when the student is not enrolled.
+  const { data: enrollment, isError } = useGetEnrollmentByCourseQuery(
+    courseId,
+    { skip: user?.role !== "student" }
+  );
 
-  const courseReviews = reviews
-    .filter((review) => review.courseId === courseId)
-    .toSorted(
-      (a, b) =>
-        Number(b.studentId === user?.id) - Number(a.studentId === user?.id) ||
-        b.createdAt.localeCompare(a.createdAt)
+  if (!query.data) {
+    return (
+      <QueryStatus query={query}>
+        <Skeleton className="h-40" />
+      </QueryStatus>
     );
-  const average =
-    courseReviews.reduce((total, { rating }) => total + rating, 0) /
-    courseReviews.length;
+  }
 
-  const enrollment = user && findActiveEnrollment(user.id, courseId);
+  // The backend sends the newest first, and sorting keeps that order.
+  const reviews = query.data.data.toSorted(
+    (a, b) =>
+      Number(b.student.id === user?.id) - Number(a.student.id === user?.id)
+  );
+  const average =
+    reviews.reduce((total, { rating }) => total + rating, 0) / reviews.length;
+
+  const status = isError ? undefined : enrollment?.data.status;
   const canReview =
-    (enrollment?.status === "paid" || enrollment?.status === "completed") &&
-    !courseReviews.some(({ studentId }) => studentId === user?.id);
+    (status === "paid" || status === "completed") &&
+    !reviews.some(({ student }) => student.id === user?.id);
 
   return (
     <>
       <p className="text-sm text-muted-foreground tabular-nums">
-        {courseReviews.length === 0
+        {reviews.length === 0
           ? "No reviews yet. Students can write one after they pay for the course."
-          : `${average.toFixed(1)} out of 5, from ${courseReviews.length} ${courseReviews.length === 1 ? "review" : "reviews"}`}
+          : `${average.toFixed(1)} out of 5, from ${reviews.length} ${reviews.length === 1 ? "review" : "reviews"}`}
       </p>
 
       {canReview && (
@@ -43,12 +62,11 @@ export async function CourseReviews({ courseId }: { courseId: string }) {
         </div>
       )}
 
-      {courseReviews.length > 0 && (
+      {reviews.length > 0 && (
         <ul className="divide-y border-y">
-          {courseReviews.map((review) => {
-            const student = users.find(({ id }) => id === review.studentId);
-            const isOwn = review.studentId === user?.id;
-            const name = student?.name ?? "Former student";
+          {reviews.map((review) => {
+            const { id, name } = review.student;
+            const isOwn = id === user?.id;
 
             return (
               <li key={review.id} className="flex flex-col gap-3 py-5">

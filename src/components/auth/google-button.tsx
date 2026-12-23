@@ -1,15 +1,27 @@
 import { Button } from "@/components/ui/button";
+import type { Role } from "@/types";
 
 type GoogleButtonProps = {
-  onClick: () => void;
+  /** The role of a new account. Someone who already has an account keeps their role. */
+  role?: Exclude<Role, "admin">;
   disabled?: boolean;
 };
 
-export function GoogleButton({ onClick, disabled }: GoogleButtonProps) {
+/** Opens Google's login page. The backend then sends the user to their dashboard. */
+export function GoogleButton({
+  role = "student",
+  disabled,
+}: GoogleButtonProps) {
   return (
     <Button
       variant="outline"
-      onClick={onClick}
+      onClick={() =>
+        // This is a backend URL, so the Next.js router cannot open it.
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+        window.location.assign(
+          `${process.env.NEXT_PUBLIC_BACKEND_URL}/auth/google?role=${role}`
+        )
+      }
       disabled={disabled}
       className="h-10 w-full gap-2 pointer-coarse:h-11"
     >

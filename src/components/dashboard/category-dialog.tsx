@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { LoaderCircleIcon } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -25,11 +25,15 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
-import { saveCategory } from "@/lib/categories/actions";
 import {
   categorySchema,
   type CategoryValues,
 } from "@/lib/validations/category";
+import { getErrorMessage, getErrorStatus } from "@/redux/errors";
+import {
+  useCreateCategoryMutation,
+  useUpdateCategoryMutation,
+} from "@/redux/features/category/category.api";
 import type { Category } from "@/types";
 
 type CategoryDialogProps = {
@@ -39,7 +43,11 @@ type CategoryDialogProps = {
 
 export function CategoryDialog({ category }: CategoryDialogProps) {
   const [open, setOpen] = useState(false);
-  const [isPending, startTransition] = useTransition();
+  const [createCategory, { isLoading: isCreating }] =
+    useCreateCategoryMutation();
+  const [updateCategory, { isLoading: isUpdating }] =
+    useUpdateCategoryMutation();
+  const isPending = isCreating || isUpdating;
   const savedValues = {
     name: category?.name ?? "",
     topics: category?.topics ?? "",
@@ -58,38 +66,33 @@ export function CategoryDialog({ category }: CategoryDialogProps) {
   // The page has one dialog per category, so each input needs its own id.
   const formId = `category-${category?.id ?? "new"}`;
 
-  function handleSave(values: CategoryValues) {
-    startTransition(async () => {
-      try {
-        const result = await saveCategory(values, category?.id);
-        // After an error the dialog stays open, so the admin does not lose the text.
-        if (result?.field) {
-          setError(
-            result.field,
-            { message: result.error },
-            { shouldFocus: true }
-          );
-          return;
-        }
-        if (result) {
-          toast.add({ title: result.error, type: "error" });
-          return;
-        }
-        setOpen(false);
-        toast.add({
-          title: category
-            ? "Your changes were saved."
-            : `"${values.name}" was added.`,
-          type: "success",
-        });
-      } catch {
-        toast.add({
-          title:
-            "The category was not saved. Check your connection and try again.",
-          type: "error",
-        });
+  async function handleSave(values: CategoryValues) {
+    try {
+      if (category) {
+        await updateCategory({ id: category.id, data: values }).unwrap();
+      } else {
+        await createCategory(values).unwrap();
       }
-    });
+      setOpen(false);
+      toast.add({
+        title: category
+          ? "Your changes were saved."
+          : `"${values.name}" was added.`,
+        type: "success",
+      });
+    } catch (error) {
+      // After an error the dialog stays open, so the admin does not lose the text.
+      const message = getErrorMessage(
+        error,
+        "The category was not saved. Check your connection and try again."
+      );
+      // 409 means that another category uses this name.
+      if (getErrorStatus(error) === 409) {
+        setError("name", { message }, { shouldFocus: true });
+      } else {
+        toast.add({ title: message, type: "error" });
+      }
+    }
   }
 
   return (

@@ -1,6 +1,6 @@
 import { baseApi } from "@/redux/baseApi";
 import type { PaginatedResponse } from "@/redux/types";
-import type { Course, Payment } from "@/types";
+import type { Course, Payment, User } from "@/types";
 
 export type PaymentQuery = {
   page?: number;
@@ -11,6 +11,11 @@ export type PaymentQuery = {
 export type OwnPayment = Payment & {
   /** Null when the instructor deleted the course after the student cancelled. */
   course: Pick<Course, "id" | "title"> | null;
+};
+
+/** A payment as an admin sees it. */
+export type PaymentWithStudent = OwnPayment & {
+  student: Pick<User, "id" | "name">;
 };
 
 // To pay for a course, use the checkout in the enrollment API.
@@ -27,7 +32,16 @@ export const paymentApi = baseApi.injectEndpoints({
       }),
       providesTags: ["Payment"],
     }),
+
+    /** Everyone's payments, newest first. Only an admin can use this. */
+    getPayments: builder.query<
+      PaginatedResponse<PaymentWithStudent>,
+      PaymentQuery | void
+    >({
+      query: (params) => ({ url: "/payments", params: params ?? undefined }),
+      providesTags: ["Payment"],
+    }),
   }),
 });
 
-export const { useGetMyPaymentsQuery } = paymentApi;
+export const { useGetMyPaymentsQuery, useGetPaymentsQuery } = paymentApi;

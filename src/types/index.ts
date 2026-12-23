@@ -1,9 +1,15 @@
-export type Category = {
+/** A category as the backend sends it. */
+export type ApiCategory = {
   id: string;
   name: string;
   /** A short line of examples, shown on the home page. */
   topics: string;
-  /** Tailwind classes for the background and text color. */
+  /** Leaves out the courses of blocked instructors. */
+  courseCount: number;
+};
+
+export type Category = ApiCategory & {
+  /** Tailwind classes for the background and text color. The frontend adds them. */
   tint: string;
 };
 

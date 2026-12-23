@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { LoaderCircleIcon } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -26,8 +26,10 @@ import {
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
-import { saveReview } from "@/lib/reviews/actions";
+import { focusPage } from "@/lib/focus-page";
 import { reviewSchema, type ReviewValues } from "@/lib/validations/review";
+import { getErrorMessage } from "@/redux/errors";
+import { useSaveReviewMutation } from "@/redux/features/review/review.api";
 
 type ReviewFormDialogProps = {
   courseId: string;
@@ -37,7 +39,8 @@ type ReviewFormDialogProps = {
 
 export function ReviewFormDialog({ courseId, review }: ReviewFormDialogProps) {
   const [open, setOpen] = useState(false);
-  const [isPending, startTransition] = useTransition();
+  const [saveReview, { isLoading: isPending, isSuccess }] =
+    useSaveReviewMutation();
   const {
     register,
     handleSubmit,
@@ -48,27 +51,21 @@ export function ReviewFormDialog({ courseId, review }: ReviewFormDialogProps) {
     defaultValues: review ?? { comment: "" },
   });
 
-  function handleSave(values: ReviewValues) {
-    startTransition(async () => {
-      try {
-        const result = await saveReview(courseId, values);
-        if (result?.error) {
-          // The dialog stays open, so the student does not lose the text.
-          toast.add({ title: result.error, type: "error" });
-          return;
-        }
-        // "Write a review" disappears after the first review, so focus moves to the page content.
-        document.getElementById("content")?.focus({ preventScroll: true });
-        setOpen(false);
-        toast.add({ title: "Your review was saved.", type: "success" });
-      } catch {
-        toast.add({
-          title:
-            "The review was not saved. Check your connection and try again.",
-          type: "error",
-        });
-      }
-    });
+  async function handleSave(values: ReviewValues) {
+    try {
+      await saveReview({ courseId, data: values }).unwrap();
+      setOpen(false);
+      toast.add({ title: "Your review was saved.", type: "success" });
+    } catch (error) {
+      // The dialog stays open, so the student does not lose the text.
+      toast.add({
+        title: getErrorMessage(
+          error,
+          "The review was not saved. Check your connection and try again."
+        ),
+        type: "error",
+      });
+    }
   }
 
   return (
@@ -92,7 +89,10 @@ export function ReviewFormDialog({ courseId, review }: ReviewFormDialogProps) {
       >
         {review ? "Edit" : "Write a review"}
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent
+        // "Write a review" disappears after the first review, so focus moves to the page content.
+        finalFocus={() => !!review || !isSuccess || focusPage("content")}
+      >
         <form
           noValidate
           onSubmit={handleSubmit(handleSave)}

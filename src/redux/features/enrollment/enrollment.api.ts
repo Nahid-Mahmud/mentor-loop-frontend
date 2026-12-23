@@ -1,5 +1,6 @@
 import { baseApi } from "@/redux/baseApi";
 import type { CourseLinks } from "@/redux/features/course/course.api";
+import { refreshPages } from "@/redux/refresh-pages";
 import type { ApiResponse } from "@/redux/types";
 import type { Course, Enrollment, Payment } from "@/types";
 
@@ -39,7 +40,8 @@ export const enrollmentApi = baseApi.injectEndpoints({
     }),
 
     getMyEnrollment: builder.query<ApiResponse<OwnEnrollment>, string>({
-      query: (id) => ({ url: `/enrollments/mine/${id}` }),
+      // The id comes from the page URL, so it must not be able to change the path.
+      query: (id) => ({ url: `/enrollments/mine/${encodeURIComponent(id)}` }),
       providesTags: ["Enrollment"],
     }),
 
@@ -55,6 +57,8 @@ export const enrollmentApi = baseApi.injectEndpoints({
       }),
       // The course and the list of instructors show how many seats are taken.
       invalidatesTags: ["Enrollment", "Payment", "Course", "Instructor"],
+      onQueryStarted: (_, { queryFulfilled }) =>
+        refreshPages(queryFulfilled, ["courses", "instructors"]),
     }),
 
     /** Returns the URL of the Stripe page where the student pays. */
@@ -70,7 +74,8 @@ export const enrollmentApi = baseApi.injectEndpoints({
     /** For the page after the payment. The status stays "pending" if Stripe has no payment. */
     confirmPayment: builder.mutation<ApiResponse<OwnEnrollment>, string>({
       query: (id) => ({
-        url: `/enrollments/${id}/confirm-payment`,
+        // The id comes from the page URL, so it must not be able to change the path.
+        url: `/enrollments/${encodeURIComponent(id)}/confirm-payment`,
         method: "POST",
       }),
       invalidatesTags: ["Enrollment", "Payment"],
@@ -83,6 +88,8 @@ export const enrollmentApi = baseApi.injectEndpoints({
         method: "PATCH",
       }),
       invalidatesTags: ["Enrollment", "Payment", "Course", "Instructor"],
+      onQueryStarted: (_, { queryFulfilled }) =>
+        refreshPages(queryFulfilled, ["courses", "instructors"]),
     }),
   }),
 });

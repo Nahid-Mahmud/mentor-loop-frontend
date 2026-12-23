@@ -6,8 +6,7 @@ import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { levels } from "@/config/courses";
-import { categories } from "@/lib/mock/categories";
-import type { CourseLevel } from "@/types";
+import type { Category, CourseLevel } from "@/types";
 
 export const sortOptions = [
   { value: "price-asc", label: "Price: low to high" },
@@ -26,7 +25,13 @@ export type Filters = {
 const selectSize = "w-full [&_select]:h-10 pointer-coarse:[&_select]:h-11";
 
 /** Submitting puts the fields in the URL, such as /courses?search=react&level=Beginner. */
-export function CourseFilters({ filters }: { filters: Filters }) {
+export function CourseFilters({
+  filters,
+  categories,
+}: {
+  filters: Filters;
+  categories: Category[];
+}) {
   const hasFilters = Object.values(filters).some(Boolean);
 
   return (

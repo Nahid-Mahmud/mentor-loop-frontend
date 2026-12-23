@@ -19,10 +19,8 @@ import {
 } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { levels } from "@/config/courses";
-import { htmlToText } from "@/lib/format";
-import { categories } from "@/lib/mock/categories";
-import { courses } from "@/lib/mock/courses";
-import type { Course } from "@/types";
+import { getCategories, searchCourses } from "@/lib/api/public";
+import { toPageNumber } from "@/lib/page-number";
 
 export const metadata: Metadata = {
   title: "Courses",
@@ -52,7 +50,10 @@ export default function CoursesPage({ searchParams }: PageProps<"/courses">) {
 async function CourseResults({
   searchParams,
 }: Pick<PageProps<"/courses">, "searchParams">) {
-  const params = await searchParams;
+  const [params, categories] = await Promise.all([
+    searchParams,
+    getCategories(),
+  ]);
 
   // Anyone can type anything in the URL, so values we do not know are ignored.
   const filters: Filters = {
@@ -62,14 +63,14 @@ async function CourseResults({
     sort: sortOptions.find(({ value }) => value === params.sort)?.value ?? "",
   };
 
-  const results = filterCourses(filters);
-  const pageCount = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
-  // Keep the page number between 1 and the last page.
-  const page = Math.min(
-    Math.max(1, Math.trunc(Number(params.page)) || 1),
-    pageCount
-  );
-  const visibleCourses = results.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const { data: courses, meta } = await searchCourses({
+    search: filters.search,
+    category: filters.category,
+    level: filters.level || undefined,
+    sort: filters.sort || undefined,
+    page: toPageNumber(params.page),
+    limit: PAGE_SIZE,
+  });
 
   // The link to another page, with the current filters kept.
   function pageHref(pageNumber: number) {
@@ -83,9 +84,9 @@ async function CourseResults({
 
   return (
     <>
-      <CourseFilters filters={filters} />
+      <CourseFilters filters={filters} categories={categories} />
 
-      {results.length === 0 ? (
+      {meta.total === 0 ? (
         <Empty className="border py-16">
           <EmptyHeader>
             <EmptyTitle>
@@ -106,48 +107,25 @@ async function CourseResults({
       ) : (
         <section className="flex flex-col gap-4">
           <h2 className="text-sm text-muted-foreground tabular-nums">
-            {results.length} {results.length === 1 ? "course" : "courses"}
+            {meta.total} {meta.total === 1 ? "course" : "courses"}
           </h2>
           <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {visibleCourses.map((course) => (
+            {courses.map((course) => (
               <li key={course.id}>
-                <CourseCard course={course} />
+                <CourseCard course={course} categories={categories} />
               </li>
             ))}
           </ul>
         </section>
       )}
 
-      <PageLinks page={page} pageCount={pageCount} pageHref={pageHref} />
+      <PageLinks
+        page={meta.page}
+        pageCount={meta.totalPages}
+        pageHref={pageHref}
+      />
     </>
   );
-}
-
-function seatsLeft(course: Course) {
-  return course.totalSeats - course.seatsTaken;
-}
-
-/** Returns the courses that match every filter, in the chosen order. */
-function filterCourses({ search, category, level, sort }: Filters) {
-  const word = search.toLowerCase();
-
-  // filter() returns a new array, so sorting it does not change the mock data.
-  const matches = courses.filter(
-    (course) =>
-      (!category || course.category === category) &&
-      (!level || course.level === level) &&
-      [
-        course.title,
-        htmlToText(course.description),
-        course.instructor.name,
-      ].some((text) => text.toLowerCase().includes(word))
-  );
-
-  if (sort === "price-asc") matches.sort((a, b) => a.price - b.price);
-  if (sort === "price-desc") matches.sort((a, b) => b.price - a.price);
-  if (sort === "seats") matches.sort((a, b) => seatsLeft(b) - seatsLeft(a));
-
-  return matches;
 }
 
 /** Shown while the filters and courses load. */

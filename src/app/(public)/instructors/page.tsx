@@ -3,16 +3,23 @@ import Link from "next/link";
 
 import { Container } from "@/components/layout/container";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@/components/ui/empty";
+import { getInstructors } from "@/lib/api/public";
 import { formatPrice, formatSeatsLeft, getInitials } from "@/lib/format";
-import { courses } from "@/lib/mock/courses";
-import { instructors } from "@/lib/mock/instructors";
 
 export const metadata: Metadata = {
   title: "Instructors",
   description: "Meet the MentorLoop instructors and see the courses they teach.",
 };
 
-export default function InstructorsPage() {
+export default async function InstructorsPage() {
+  const instructors = await getInstructors();
+
   return (
     <Container className="flex flex-col gap-8 py-12 lg:py-16">
       <div className="flex flex-col gap-2">
@@ -25,12 +32,21 @@ export default function InstructorsPage() {
         </p>
       </div>
 
-      <div className="divide-y border-y">
-        {instructors.map(({ id, name, expertise, bio }) => {
-          const ownCourses = courses.filter(
-            (course) => course.instructor.id === id
-          );
+      {instructors.length === 0 && (
+        <Empty className="border py-16">
+          <EmptyHeader>
+            <EmptyTitle>
+              <h2 className="text-lg font-semibold">No instructors yet</h2>
+            </EmptyTitle>
+            <EmptyDescription>
+              Instructors appear here when they fill in their profile.
+            </EmptyDescription>
+          </EmptyHeader>
+        </Empty>
+      )}
 
+      <div className="divide-y border-y empty:hidden">
+        {instructors.map(({ id, name, expertise, bio, courses }) => {
           return (
             // The id lets other pages link here, such as /instructors#mei-lin-tan.
             // scroll-mt keeps the name clear of the sticky navbar.
@@ -52,11 +68,11 @@ export default function InstructorsPage() {
                 <p className="max-w-[60ch] leading-relaxed text-pretty">{bio}</p>
               </div>
 
-              {ownCourses.length === 0 ? (
+              {courses.length === 0 ? (
                 <p className="text-sm text-muted-foreground">No courses yet.</p>
               ) : (
                 <ul className="divide-y">
-                  {ownCourses.map((course) => (
+                  {courses.map((course) => (
                     <li
                       key={course.id}
                       className="flex justify-between gap-4 py-4 first:pt-0 last:pb-0"

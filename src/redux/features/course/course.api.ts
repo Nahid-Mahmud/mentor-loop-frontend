@@ -1,5 +1,6 @@
 import type { CourseValues, MeetingLinkValues } from "@/lib/validations/course";
 import { baseApi } from "@/redux/baseApi";
+import { refreshPages } from "@/redux/refresh-pages";
 import type { ApiResponse, PaginatedResponse } from "@/redux/types";
 import type { Course, CourseLevel, Instructor } from "@/types";
 
@@ -54,14 +55,16 @@ export const courseApi = baseApi.injectEndpoints({
       providesTags: ["Course"],
     }),
 
-    // The list of instructors contains their courses, so it changes too.
+    // The list of instructors contains their courses, and a category counts its courses.
     createCourse: builder.mutation<ApiResponse<OwnCourse>, CourseValues>({
       query: (data) => ({
         url: "/courses",
         method: "POST",
         data,
       }),
-      invalidatesTags: ["Course", "Instructor"],
+      invalidatesTags: ["Course", "Instructor", "Category"],
+      onQueryStarted: (_, { queryFulfilled }) =>
+        refreshPages(queryFulfilled, ["courses", "instructors", "categories"]),
     }),
 
     updateCourse: builder.mutation<
@@ -73,7 +76,9 @@ export const courseApi = baseApi.injectEndpoints({
         method: "PUT",
         data,
       }),
-      invalidatesTags: ["Course", "Instructor"],
+      invalidatesTags: ["Course", "Instructor", "Category"],
+      onQueryStarted: (_, { queryFulfilled }) =>
+        refreshPages(queryFulfilled, ["courses", "instructors", "categories"]),
     }),
 
     /** Changes the link of one session, or of the course when there is no session number. */
@@ -95,7 +100,9 @@ export const courseApi = baseApi.injectEndpoints({
         url: `/courses/${id}`,
         method: "DELETE",
       }),
-      invalidatesTags: ["Course", "Instructor"],
+      invalidatesTags: ["Course", "Instructor", "Category"],
+      onQueryStarted: (_, { queryFulfilled }) =>
+        refreshPages(queryFulfilled, ["courses", "instructors", "categories"]),
     }),
   }),
 });

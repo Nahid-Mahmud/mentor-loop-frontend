@@ -1,5 +1,9 @@
-import { Container } from "@/components/layout/container";
+"use client";
+
+import { useEffect } from "react";
+
 import { LinkButton } from "@/components/shared/link-button";
+import { QueryStatus } from "@/components/shared/query-status";
 import {
   Empty,
   EmptyContent,
@@ -7,37 +11,85 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "@/components/ui/empty";
-import { requireRole } from "@/lib/auth/session";
+import { Skeleton } from "@/components/ui/skeleton";
 import { formatPrice } from "@/lib/format";
-import { courses } from "@/lib/mock/courses";
-import { enrollments } from "@/lib/mock/enrollments";
-import { payments } from "@/lib/mock/payments";
+import { getErrorStatus } from "@/redux/errors";
+import {
+  useConfirmPaymentMutation,
+  useGetMyEnrollmentQuery,
+  type OwnEnrollment,
+} from "@/redux/features/enrollment/enrollment.api";
+
+// Anyone can open the success and cancel pages, so both show the saved status and not what
+// the URL says. The id also comes from the URL, so it can be anything.
+
+/** For the page after a payment. It asks the backend to check with Stripe first. */
+export function PaymentSuccess({ enrollmentId }: { enrollmentId: string }) {
+  const [confirmPayment, { data, error, isLoading }] =
+    useConfirmPaymentMutation();
+
+  // A second call is safe, because the backend changes only a payment that is still pending.
+  useEffect(() => {
+    confirmPayment(enrollmentId);
+  }, [confirmPayment, enrollmentId]);
+
+  if (!data && getErrorStatus(error) !== 404) {
+    return (
+      <QueryStatus
+        query={{
+          error,
+          isFetching: isLoading,
+          refetch: () => confirmPayment(enrollmentId),
+        }}
+      >
+        <Skeleton className="h-64 rounded-xl" />
+      </QueryStatus>
+    );
+  }
+  return (
+    <PaymentResult
+      enrollment={data?.data}
+      pendingTitle="Payment not confirmed"
+      payLabel="Pay now"
+    />
+  );
+}
+
+/** For the page after the student leaves Stripe without paying. */
+export function PaymentCancel({ enrollmentId }: { enrollmentId: string }) {
+  const query = useGetMyEnrollmentQuery(enrollmentId);
+
+  if (!query.data && getErrorStatus(query.error) !== 404) {
+    return (
+      <QueryStatus query={query}>
+        <Skeleton className="h-64 rounded-xl" />
+      </QueryStatus>
+    );
+  }
+  return (
+    <PaymentResult
+      enrollment={query.data?.data}
+      pendingTitle="Payment cancelled"
+      payLabel="Try again"
+    />
+  );
+}
 
 type PaymentResultProps = {
-  /** From the URL, so it can be anything. */
-  enrollmentId: string | string[] | undefined;
+  /** Leave it out when the student has no such enrollment. */
+  enrollment?: OwnEnrollment;
   /** The heading and button to show when the enrollment is not paid. */
   pendingTitle: string;
   payLabel: string;
 };
 
-/**
- * The content of the payment success and cancel pages.
- * Anyone can open either URL, so it shows the saved status and not what the URL says.
- */
-export async function PaymentResult({
-  enrollmentId,
+function PaymentResult({
+  enrollment,
   pendingTitle,
   payLabel,
 }: PaymentResultProps) {
-  const user = await requireRole("student");
-  const enrollment = enrollments.find(
-    ({ id, studentId }) => id === enrollmentId && studentId === user.id
-  );
-  const course = courses.find(({ id }) => id === enrollment?.courseId);
-  const payment = payments.find(
-    (payment) => payment.enrollmentId === enrollment?.id
-  );
+  const course = enrollment?.course;
+  const payment = enrollment?.payment;
 
   let title = "Payment not found";
   let description = "The link may be wrong. Check your transactions instead.";
@@ -57,30 +109,28 @@ export async function PaymentResult({
   const hasCourse = course && enrollment && enrollment.status !== "cancelled";
 
   return (
-    <Container className="max-w-2xl py-12 lg:py-16">
-      <Empty className="border py-16">
-        <EmptyHeader>
-          <EmptyTitle>
-            <h1 className="text-lg font-semibold">{title}</h1>
-          </EmptyTitle>
-          <EmptyDescription>{description}</EmptyDescription>
-        </EmptyHeader>
-        <EmptyContent className="flex-row flex-wrap justify-center">
-          {canPay && (
-            <LinkButton href={`/checkout/${course.id}`}>{payLabel}</LinkButton>
-          )}
-          <LinkButton
-            href={
-              hasCourse
-                ? `/dashboard/student/courses/${course.id}`
-                : "/dashboard/student/transactions"
-            }
-            variant={canPay ? "outline" : "default"}
-          >
-            {hasCourse ? "Go to your course" : "View transactions"}
-          </LinkButton>
-        </EmptyContent>
-      </Empty>
-    </Container>
+    <Empty className="border py-16">
+      <EmptyHeader>
+        <EmptyTitle>
+          <h1 className="text-lg font-semibold">{title}</h1>
+        </EmptyTitle>
+        <EmptyDescription>{description}</EmptyDescription>
+      </EmptyHeader>
+      <EmptyContent className="flex-row flex-wrap justify-center">
+        {canPay && (
+          <LinkButton href={`/checkout/${course.id}`}>{payLabel}</LinkButton>
+        )}
+        <LinkButton
+          href={
+            hasCourse
+              ? `/dashboard/student/courses/${course.id}`
+              : "/dashboard/student/transactions"
+          }
+          variant={canPay ? "outline" : "default"}
+        >
+          {hasCourse ? "Go to your course" : "View transactions"}
+        </LinkButton>
+      </EmptyContent>
+    </Empty>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { LoaderCircleIcon } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -14,29 +14,58 @@ import {
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field";
+import { LinkButton } from "@/components/shared/link-button";
+import { toast } from "@/components/ui/toast";
 import {
   resetPasswordSchema,
   type ResetPasswordValues,
 } from "@/lib/validations/auth";
+import { getErrorMessage } from "@/redux/errors";
+import { useResetPasswordMutation } from "@/redux/features/auth/auth.api";
 
+/** The emailed link has the token. This reads it from the URL, so it needs Suspense around it. */
 export function ResetPasswordForm() {
-  const [message, setMessage] = useState("");
+  const router = useRouter();
+  const token = useSearchParams().get("token");
+  const [resetPassword] = useResetPasswordMutation();
   const {
     register,
     handleSubmit,
+    reset,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm<ResetPasswordValues>({
     resolver: zodResolver(resetPasswordSchema),
     defaultValues: { password: "", confirmPassword: "" },
   });
 
-  async function onSubmit() {
-    setMessage("");
-    // Replace this delay with the reset request when the backend exists.
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    setMessage(
-      "Password reset is not connected yet. Your password was not changed."
+  if (!token) {
+    return (
+      <div className="flex flex-col items-start gap-4">
+        <p>This link has no reset code. Ask for a new link.</p>
+        <LinkButton href="/forgot-password">Get a new link</LinkButton>
+      </div>
     );
+  }
+
+  async function onSubmit(values: ResetPasswordValues) {
+    try {
+      const { message } = await resetPassword({
+        ...values,
+        token: token ?? "",
+      }).unwrap();
+      // Next.js can keep this page in memory, so the password must not stay in the form.
+      reset();
+      toast.add({ title: message, type: "success" });
+      router.push("/login");
+    } catch (error) {
+      setError("root", {
+        message: getErrorMessage(
+          error,
+          "Your password was not changed. Check your connection and try again."
+        ),
+      });
+    }
   }
 
   return (
@@ -88,10 +117,12 @@ export function ResetPasswordForm() {
           {isSubmitting && <LoaderCircleIcon className="animate-spin" />}
           {isSubmitting ? "Saving password" : "Save new password"}
         </Button>
-        {/* Always on the page, so screen readers announce the text when it changes. */}
-        <p role="status" className="min-h-5 text-sm">
-          {message}
-        </p>
+        <FieldError errors={[errors.root]} />
+        {errors.root && (
+          <LinkButton href="/forgot-password" variant="outline">
+            Get a new link
+          </LinkButton>
+        )}
       </FieldGroup>
     </form>
   );

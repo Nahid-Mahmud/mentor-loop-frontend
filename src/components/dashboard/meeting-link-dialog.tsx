@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { LoaderCircleIcon } from "lucide-react";
 import { Controller, useForm, useWatch } from "react-hook-form";
@@ -26,11 +26,12 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
-import { saveMeetingLink } from "@/lib/courses/actions";
 import {
   meetingLinkSchema,
   type MeetingLinkValues,
 } from "@/lib/validations/course";
+import { getErrorMessage } from "@/redux/errors";
+import { useUpdateMeetingLinkMutation } from "@/redux/features/course/course.api";
 import type { Course } from "@/types";
 
 type MeetingLinkDialogProps = {
@@ -51,7 +52,8 @@ export function MeetingLinkDialog({
   help,
 }: MeetingLinkDialogProps) {
   const [open, setOpen] = useState(false);
-  const [isPending, startTransition] = useTransition();
+  const [updateMeetingLink, { isLoading: isPending }] =
+    useUpdateMeetingLinkMutation();
   const {
     control,
     register,
@@ -70,36 +72,31 @@ export function MeetingLinkDialog({
     ? `link for session ${session.number}`
     : "course link";
 
-  function handleSave(values: MeetingLinkValues) {
-    startTransition(async () => {
-      try {
-        const result = await saveMeetingLink(
-          course.id,
-          values,
-          session?.number
-        );
-        if (result?.error) {
-          // The dialog stays open, so the instructor does not lose the link.
-          toast.add({ title: result.error, type: "error" });
-          return;
-        }
-        setOpen(false);
-        toast.add({
-          title: values.applyToAll
-            ? "The link was saved for all sessions."
-            : values.meetingLink
-              ? "The meeting link was saved."
-              : "The meeting link was removed.",
-          type: "success",
-        });
-      } catch {
-        toast.add({
-          title:
-            "The meeting link was not saved. Check your connection and try again.",
-          type: "error",
-        });
-      }
-    });
+  async function handleSave(values: MeetingLinkValues) {
+    try {
+      await updateMeetingLink({
+        id: course.id,
+        data: { ...values, sessionNumber: session?.number },
+      }).unwrap();
+      setOpen(false);
+      toast.add({
+        title: values.applyToAll
+          ? "The link was saved for all sessions."
+          : values.meetingLink
+            ? "The meeting link was saved."
+            : "The meeting link was removed.",
+        type: "success",
+      });
+    } catch (error) {
+      // The dialog stays open, so the instructor does not lose the link.
+      toast.add({
+        title: getErrorMessage(
+          error,
+          "The meeting link was not saved. Check your connection and try again."
+        ),
+        type: "error",
+      });
+    }
   }
 
   return (

@@ -7,11 +7,16 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { formatDate, formatPrice, formatSeatsLeft } from "@/lib/format";
-import { categories } from "@/lib/mock/categories";
 import { cn } from "@/lib/utils";
-import type { Course } from "@/types";
+import type { Category, Course } from "@/types";
 
-export function CourseCard({ course }: { course: Course }) {
+type CourseCardProps = {
+  course: Course;
+  /** Every category, to find the one of this course. */
+  categories: Category[];
+};
+
+export function CourseCard({ course, categories }: CourseCardProps) {
   const category = categories.find(({ id }) => id === course.category);
 
   return (

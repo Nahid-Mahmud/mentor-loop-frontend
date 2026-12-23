@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { LoaderCircleIcon } from "lucide-react";
 
 import {
@@ -16,8 +16,9 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
-import { setBlocked } from "@/lib/users/actions";
 import { cn } from "@/lib/utils";
+import { getErrorMessage } from "@/redux/errors";
+import { useSetBlockedMutation } from "@/redux/features/user/user.api";
 import type { User } from "@/types";
 
 type BlockUserButtonProps = {
@@ -34,29 +35,29 @@ export function BlockUserButton({
   reasonId,
 }: BlockUserButtonProps) {
   const [open, setOpen] = useState(false);
-  const [isPending, startTransition] = useTransition();
+  const [setBlocked, { isLoading: isPending }] = useSetBlockedMutation();
   const label = user.isBlocked ? "Unblock" : "Block";
 
-  function handleConfirm() {
-    startTransition(async () => {
-      try {
-        const result = await setBlocked(user.id, !user.isBlocked);
-        if (result?.error) {
-          toast.add({ title: result.error, type: "error" });
-        } else {
-          toast.add({
-            title: `${user.name} was ${user.isBlocked ? "unblocked" : "blocked"}.`,
-            type: "success",
-          });
-        }
-      } catch {
-        toast.add({
-          title: "The user was not changed. Check your connection and try again.",
-          type: "error",
-        });
-      }
-      setOpen(false);
-    });
+  async function handleConfirm() {
+    try {
+      await setBlocked({
+        id: user.id,
+        data: { isBlocked: !user.isBlocked },
+      }).unwrap();
+      toast.add({
+        title: `${user.name} was ${user.isBlocked ? "unblocked" : "blocked"}.`,
+        type: "success",
+      });
+    } catch (error) {
+      toast.add({
+        title: getErrorMessage(
+          error,
+          "The user was not changed. Check your connection and try again."
+        ),
+        type: "error",
+      });
+    }
+    setOpen(false);
   }
 
   return (

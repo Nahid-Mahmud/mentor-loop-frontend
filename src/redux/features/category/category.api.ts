@@ -1,15 +1,18 @@
+import { addTints } from "@/lib/categories/tints";
 import type { CategoryValues } from "@/lib/validations/category";
 import { baseApi } from "@/redux/baseApi";
+import { refreshPages } from "@/redux/refresh-pages";
 import type { ApiResponse } from "@/redux/types";
-import type { Category } from "@/types";
-
-/** The backend does not store the color, so the frontend has to add the tint. */
-export type ApiCategory = Omit<Category, "tint">;
+import type { ApiCategory, Category } from "@/types";
 
 export const categoryApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    getCategories: builder.query<ApiResponse<ApiCategory[]>, void>({
+    getCategories: builder.query<ApiResponse<Category[]>, void>({
       query: () => ({ url: "/categories" }),
+      transformResponse: (response: ApiResponse<ApiCategory[]>) => ({
+        ...response,
+        data: addTints(response.data),
+      }),
       providesTags: ["Category"],
     }),
 
@@ -21,6 +24,8 @@ export const categoryApi = baseApi.injectEndpoints({
         data,
       }),
       invalidatesTags: ["Category"],
+      onQueryStarted: (_, { queryFulfilled }) =>
+        refreshPages(queryFulfilled, ["categories"]),
     }),
 
     updateCategory: builder.mutation<
@@ -33,6 +38,8 @@ export const categoryApi = baseApi.injectEndpoints({
         data,
       }),
       invalidatesTags: ["Category"],
+      onQueryStarted: (_, { queryFulfilled }) =>
+        refreshPages(queryFulfilled, ["categories"]),
     }),
 
     /** Fails with status 409 when the category has courses. */
@@ -42,6 +49,8 @@ export const categoryApi = baseApi.injectEndpoints({
         method: "DELETE",
       }),
       invalidatesTags: ["Category"],
+      onQueryStarted: (_, { queryFulfilled }) =>
+        refreshPages(queryFulfilled, ["categories"]),
     }),
   }),
 });

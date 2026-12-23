@@ -7,8 +7,11 @@ const linkError =
   "Enter a full link that starts with https://, or leave this empty.";
 
 /** An empty field gets the same message as a number that is too small. */
-function wholeNumber(error: string) {
-  return z.int(error).min(1, error);
+function wholeNumber(max: number, error: string) {
+  return z
+    .int(error)
+    .min(1, error)
+    .max(max, `Enter ${max.toLocaleString("en-US")} or less.`);
 }
 
 // Only https: other kinds of links, such as "javascript:", can run code when clicked.
@@ -24,7 +27,7 @@ const meetingLinkField = z.union(
   linkError
 );
 
-/** Used by the meeting link dialog and again on the server. */
+/** Used by the meeting link dialog. The backend checks the same rules again. */
 export const meetingLinkSchema = z
   .object({
     meetingLink: meetingLinkField,
@@ -39,7 +42,7 @@ export const meetingLinkSchema = z
 
 export type MeetingLinkValues = z.infer<typeof meetingLinkSchema>;
 
-/** Used by the course form and again on the server. The fields are in the same order as the form. */
+/** Used by the course form. The backend checks the same rules again. The fields are in the same order as the form. */
 export const courseSchema = z
   .object({
     title: z
@@ -59,14 +62,20 @@ export const courseSchema = z
     startTime: z
       .string()
       .regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Choose a start time."),
-    sessionMinutes: wholeNumber("Enter a whole number of minutes, 1 or more."),
-    sessionCount: wholeNumber("Enter a whole number of sessions, 1 or more."),
+    sessionMinutes: wholeNumber(
+      1440,
+      "Enter a whole number of minutes, 1 or more."
+    ),
+    sessionCount: wholeNumber(
+      365,
+      "Enter a whole number of sessions, 1 or more."
+    ),
     meetingLink: meetingLinkField,
     // Admins can change the categories, so the server also checks that this one exists.
     category: z.string("Choose a category.").min(1, "Choose a category."),
     level: z.enum(levels, "Choose a level."),
-    price: wholeNumber("Enter a whole number of dollars, 1 or more."),
-    totalSeats: wholeNumber("Enter a whole number of seats, 1 or more."),
+    price: wholeNumber(100_000, "Enter a whole number of dollars, 1 or more."),
+    totalSeats: wholeNumber(1000, "Enter a whole number of seats, 1 or more."),
   })
   // Runs after every field above is valid.
   .refine(

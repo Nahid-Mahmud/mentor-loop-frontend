@@ -1,3 +1,4 @@
+import type { CourseLinks } from "@/redux/features/course/course.api";
 import type { CourseSchedule } from "@/types";
 
 const ONE_MINUTE = 60 * 1000;
@@ -13,7 +14,7 @@ export type SessionStatus = "finished" | "live" | "next" | "upcoming";
 /**
  * Lists every live session of a course. A course saves only its start date, weekdays and
  * number of sessions, so this walks the calendar and keeps the days that match.
- * It reads the current time, so a page must call `await io()` first.
+ * It reads the current time, so call it only after the course has loaded in the browser.
  */
 export function getSessions(schedule: CourseSchedule) {
   const { startDate, startTime, days, sessionMinutes, sessionCount } = schedule;
@@ -63,3 +64,12 @@ export const sessionLabels: Record<SessionStatus, string> = {
   next: "Next",
   upcoming: "Upcoming",
 };
+
+/** The link for one session, or the course link when the session does not have its own. */
+export function getMeetingLink(
+  { meetingLink, sessionLinks }: CourseLinks,
+  sessionNumber?: number
+) {
+  const ownLink = sessionNumber && sessionLinks[sessionNumber];
+  return ownLink || meetingLink;
+}

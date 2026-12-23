@@ -3,11 +3,15 @@ import Link from "next/link";
 import { Container } from "@/components/layout/container";
 import { LinkButton } from "@/components/shared/link-button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { getInstructors } from "@/lib/api/public";
 import { getInitials } from "@/lib/format";
-import { courses } from "@/lib/mock/courses";
-import { instructors } from "@/lib/mock/instructors";
 
-export function Instructors() {
+const MAX_INSTRUCTORS = 6;
+
+export async function Instructors() {
+  const instructors = (await getInstructors()).slice(0, MAX_INSTRUCTORS);
+  if (instructors.length === 0) return null;
+
   return (
     <section>
       <Container className="flex flex-col gap-8 py-16 lg:py-24">
@@ -20,10 +24,8 @@ export function Instructors() {
           </LinkButton>
         </div>
         <ul className="divide-y border-y">
-          {instructors.map(({ id, name, expertise }) => {
-            const count = courses.filter(
-              (course) => course.instructor.id === id
-            ).length;
+          {instructors.map(({ id, name, expertise, courses }) => {
+            const count = courses.length;
 
             return (
               <li

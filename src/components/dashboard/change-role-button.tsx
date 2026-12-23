@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { LoaderCircleIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -17,7 +17,8 @@ import {
 import { Field, FieldLabel } from "@/components/ui/field";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { toast } from "@/components/ui/toast";
-import { changeRole } from "@/lib/users/actions";
+import { getErrorMessage } from "@/redux/errors";
+import { useChangeRoleMutation } from "@/redux/features/user/user.api";
 import type { Role, User } from "@/types";
 
 type ChangeRoleButtonProps = {
@@ -34,25 +35,25 @@ export function ChangeRoleButton({
 }: ChangeRoleButtonProps) {
   const [open, setOpen] = useState(false);
   const [role, setRole] = useState(user.role);
-  const [isPending, startTransition] = useTransition();
+  const [changeRole, { isLoading: isPending }] = useChangeRoleMutation();
 
-  function handleSave() {
-    startTransition(async () => {
-      try {
-        const result = await changeRole(user.id, role);
-        if (result?.error) {
-          toast.add({ title: result.error, type: "error" });
-          return;
-        }
-        setOpen(false);
-        toast.add({ title: `The role of ${user.name} is now ${role}.`, type: "success" });
-      } catch {
-        toast.add({
-          title: "The role was not changed. Check your connection and try again.",
-          type: "error",
-        });
-      }
-    });
+  async function handleSave() {
+    try {
+      await changeRole({ id: user.id, data: { role } }).unwrap();
+      setOpen(false);
+      toast.add({
+        title: `The role of ${user.name} is now ${role}.`,
+        type: "success",
+      });
+    } catch (error) {
+      toast.add({
+        title: getErrorMessage(
+          error,
+          "The role was not changed. Check your connection and try again."
+        ),
+        type: "error",
+      });
+    }
   }
 
   return (

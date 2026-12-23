@@ -5,11 +5,10 @@ import { notFound } from "next/navigation";
 import { ArrowLeftIcon } from "lucide-react";
 
 import { CourseReviews } from "@/components/courses/course-reviews";
+import { EnrollButton } from "@/components/courses/enroll-button";
 import { Container } from "@/components/layout/container";
-import { LinkButton } from "@/components/shared/link-button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -18,9 +17,9 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { getCategories, getCourse, getFirstCourses } from "@/lib/api/public";
 import { getSession } from "@/lib/auth/session";
 import { cleanHtml } from "@/lib/clean-html";
-import { findActiveEnrollment } from "@/lib/enrollments/active-enrollment";
 import {
   formatDate,
   formatPrice,
@@ -29,14 +28,13 @@ import {
   getScheduleRows,
   htmlToText,
 } from "@/lib/format";
-import { categories } from "@/lib/mock/categories";
-import { courses } from "@/lib/mock/courses";
-import { instructors } from "@/lib/mock/instructors";
 import { cn } from "@/lib/utils";
-import type { Course } from "@/types";
 
-// Builds one static page per course.
-export function generateStaticParams() {
+// Builds a static page for the first courses. The others are built on their first visit.
+export async function generateStaticParams() {
+  const courses = await getFirstCourses();
+  // Next.js needs at least one id. This one shows the not-found page.
+  if (courses.length === 0) return [{ id: "no-courses-yet" }];
   return courses.map(({ id }) => ({ id }));
 }
 
@@ -44,7 +42,7 @@ export async function generateMetadata({
   params,
 }: PageProps<"/courses/[id]">): Promise<Metadata> {
   const { id } = await params;
-  const course = courses.find((course) => course.id === id);
+  const course = await getCourse(id);
   if (!course) return { title: "Course not found" };
   return { title: course.title, description: htmlToText(course.description) };
 }
@@ -53,12 +51,14 @@ export default async function CoursePage({
   params,
 }: PageProps<"/courses/[id]">) {
   const { id } = await params;
-  const course = courses.find((course) => course.id === id);
+  const [course, categories] = await Promise.all([
+    getCourse(id),
+    getCategories(),
+  ]);
   if (!course) notFound();
 
-  const { schedule } = course;
+  const { schedule, instructor } = course;
   const category = categories.find(({ id }) => id === course.category);
-  const instructor = instructors.find(({ id }) => id === course.instructor.id);
   return (
     // On mobile the enroll card follows the title. From 1024px it is the right column.
     <Container className="grid gap-x-16 gap-y-10 py-12 lg:grid-cols-[1fr_360px] lg:grid-rows-[auto_1fr] lg:py-16">
@@ -101,7 +101,10 @@ export default async function CoursePage({
           <CardContent className="flex flex-col gap-4">
             {/* Only the button waits for the session cookie. The rest of the page stays static. */}
             <Suspense fallback={<Skeleton className="h-11 w-full" />}>
-              <EnrollButton course={course} />
+              <EnrollAction
+                courseId={course.id}
+                isFull={course.seatsTaken >= course.totalSeats}
+              />
             </Suspense>
             <p className="text-muted-foreground">
               Live on {schedule.platform}, starts{" "}
@@ -143,7 +146,8 @@ export default async function CoursePage({
           />
         </section>
 
-        {instructor && (
+        {/* The profile is empty until the instructor fills it in. */}
+        {instructor.bio && (
           <section className="flex flex-col gap-4">
             <h2 className="text-lg font-semibold">Your instructor</h2>
             <div className="flex items-center gap-4">
@@ -172,7 +176,7 @@ export default async function CoursePage({
         <section id="reviews" className="flex scroll-mt-24 flex-col gap-4">
           <h2 className="text-lg font-semibold">Reviews</h2>
           <Suspense fallback={<Skeleton className="h-40" />}>
-            <CourseReviews courseId={course.id} />
+            <Reviews courseId={course.id} />
           </Suspense>
         </section>
       </div>
@@ -180,57 +184,17 @@ export default async function CoursePage({
   );
 }
 
-/** The next step for this visitor: enroll, pay, or see the enrollment they have. */
-async function EnrollButton({ course }: { course: Course }) {
+async function EnrollAction(props: { courseId: string; isFull: boolean }) {
   const user = await getSession();
+  return <EnrollButton {...props} role={user?.role} />;
+}
 
-  if (user && user.role !== "student") {
-    return (
-      <>
-        <Button disabled className="h-11 w-full">
-          Enroll
-        </Button>
-        <p>Only student accounts can enroll.</p>
-      </>
-    );
-  }
-
-  const enrollment = user && findActiveEnrollment(user.id, course.id);
-  if (enrollment?.status === "pending") {
-    return (
-      <>
-        <LinkButton href={`/checkout/${course.id}`} className="h-11 w-full">
-          Pay now
-        </LinkButton>
-        <p>Your enrollment is waiting for payment.</p>
-      </>
-    );
-  }
-  if (enrollment) {
-    return (
-      <>
-        <LinkButton
-          href={`/dashboard/student/courses/${course.id}`}
-          className="h-11 w-full"
-        >
-          Go to your course
-        </LinkButton>
-        <p>You are enrolled in this course.</p>
-      </>
-    );
-  }
-
-  if (course.seatsTaken >= course.totalSeats) {
-    return (
-      <Button disabled className="h-11 w-full">
-        Full
-      </Button>
-    );
-  }
+async function Reviews({ courseId }: { courseId: string }) {
+  const user = await getSession();
   return (
-    // proxy.ts sends guests to the login page, and login brings them back to checkout.
-    <LinkButton href={`/checkout/${course.id}`} className="h-11 w-full">
-      Enroll
-    </LinkButton>
+    <CourseReviews
+      courseId={courseId}
+      user={user && { id: user.id, role: user.role }}
+    />
   );
 }
