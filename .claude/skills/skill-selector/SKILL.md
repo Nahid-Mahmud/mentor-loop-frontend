@@ -3,7 +3,7 @@ name: skill-selector
 description: >
   Picks the right skill for the task and replies in caveman full mode by
   default. Use at the start of any non-trivial task (build, fix, design,
-  review, optimize, write, research), when several skills could fit, or when
+  review, optimize, write, research), for any UI work (always uses shadcn), when several skills could fit, or when
   the user says "/skill-selector", "which skill", "pick a skill", or "use the
   right skill". Skip when the user already named the skill to use.
 ---
@@ -27,17 +27,24 @@ Two jobs: set the reply style, then load the smallest set of skills that fits th
 3. Choose:
    - **One clear match:** invoke it.
    - **Several matches:** take the most specific one. Add a second only when it covers a separate part of the task. Each loaded skill costs context, and overlapping skills give conflicting instructions.
-   - **No match, or a trivial task:** use no skill and do the work directly.
+   - **No match, or a trivial non-UI task:** use no skill and do the work directly.
    - **Matches that lead to different results:** ask the user one short question. Otherwise decide without asking.
 4. Do not invoke a skill whose description says only the user may start it. Tell the user which command to type.
 
 An explicit user choice always beats this selection.
 
+### UI work always uses `shadcn`
+
+Invoke `shadcn` for any task that creates or changes UI: pages, components, forms, layout, styling, charts, or chat. This project is built on shadcn/ui, so its rules keep new UI consistent with the components already here. This holds even for small UI edits.
+
+- If the task also needs design direction, critique, or polish, add one design skill from the table below. The design skill decides how it should look. `shadcn` decides which components to use and how to write them.
+- If `shadcn` is not in the available list, read `.agents/skills/shadcn/SKILL.md` and follow it.
+
 ## 3. Announce, then work
 
 Write one line, then invoke the skill and do the task in the same turn:
 
-`Skill: <name>. <reason in a few words>.`
+`Skill: <name>. <reason in a few words>.` For two skills: `Skills: <name> + <name>. <reason>.`
 
 With no match: `Skill: none. <reason>.` For caveman alone, say nothing. If the user only asked which skill to use, answer and stop there.
 
@@ -49,8 +56,10 @@ Hints for skills that overlap. Skip any that are not in the available list.
 
 | Need | Skill |
 |---|---|
-| New UI with a distinct visual direction | `frontend-design` |
-| Redesign, critique, audit, polish, or animate existing UI | `impeccable` |
+| Any UI work | `shadcn` |
+| New UI with a distinct visual direction | `shadcn` + `frontend-design` |
+| Redesign, polish, or animate existing UI | `shadcn` + `impeccable` |
+| Critique or audit UI without changing it | `impeccable` |
 | Next.js is slow and the cause is unknown | `next-performance` |
 | Browser bundle is known to be too large | `next-bundle-optimizer` |
 | Turn on Cache Components | `next-cache-components-adoption` |
@@ -65,5 +74,6 @@ Hints for skills that overlap. Skip any that are not in the available list.
 ## Examples
 
 - "Dashboard takes 6 seconds to open, no idea why": `Skill: next-performance. Slow route, cause unknown.`
-- "Build a landing page for mentors": `Skill: frontend-design. New UI.`
+- "Build a landing page for mentors": `Skills: shadcn + frontend-design. New UI, needs visual direction.`
+- "Add a cancel button to the booking form": `Skill: shadcn. UI change.`
 - "Rename this variable": `Skill: none. Trivial edit.`
