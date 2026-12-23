@@ -7,6 +7,7 @@ import { LoaderCircleIcon } from "lucide-react";
 import { useForm } from "react-hook-form";
 
 import { GoogleButton } from "@/components/auth/google-button";
+import { PasswordInput } from "@/components/auth/password-input";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -39,6 +40,7 @@ export function LoginForm() {
   return (
     // method="post" keeps the password out of the URL if someone submits before JavaScript loads.
     <form method="post" noValidate onSubmit={handleSubmit(onSubmit)}>
+      {/* The ids start with the form's name because Next.js keeps the previous page hidden in the DOM. */}
       <FieldGroup>
         <GoogleButton
           disabled={isSubmitting}
@@ -46,30 +48,28 @@ export function LoginForm() {
         />
         <FieldSeparator>or</FieldSeparator>
         <Field data-invalid={!!errors.email}>
-          <FieldLabel htmlFor="email">Email</FieldLabel>
+          <FieldLabel htmlFor="login-email">Email</FieldLabel>
           <Input
-            id="email"
+            id="login-email"
             type="email"
             autoComplete="email"
             aria-invalid={!!errors.email}
-            aria-describedby={errors.email && "email-error"}
+            aria-describedby={errors.email && "login-email-error"}
             className="h-10 pointer-coarse:h-11"
             {...register("email")}
           />
-          <FieldError id="email-error" errors={[errors.email]} />
+          <FieldError id="login-email-error" errors={[errors.email]} />
         </Field>
         <Field data-invalid={!!errors.password}>
-          <FieldLabel htmlFor="password">Password</FieldLabel>
-          <Input
-            id="password"
-            type="password"
+          <FieldLabel htmlFor="login-password">Password</FieldLabel>
+          <PasswordInput
+            id="login-password"
             autoComplete="current-password"
             aria-invalid={!!errors.password}
-            aria-describedby={errors.password && "password-error"}
-            className="h-10 pointer-coarse:h-11"
+            aria-describedby={errors.password && "login-password-error"}
             {...register("password")}
           />
-          <FieldError id="password-error" errors={[errors.password]} />
+          <FieldError id="login-password-error" errors={[errors.password]} />
         </Field>
         <Link
           href="/forgot-password"

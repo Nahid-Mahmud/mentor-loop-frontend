@@ -1,0 +1,73 @@
+"use client";
+
+import { useState } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { LoaderCircleIcon } from "lucide-react";
+import { useForm } from "react-hook-form";
+
+import { Button } from "@/components/ui/button";
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import {
+  forgotPasswordSchema,
+  type ForgotPasswordValues,
+} from "@/lib/validations/auth";
+
+export function ForgotPasswordForm() {
+  const [message, setMessage] = useState("");
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<ForgotPasswordValues>({
+    resolver: zodResolver(forgotPasswordSchema),
+    defaultValues: { email: "" },
+  });
+
+  async function onSubmit() {
+    setMessage("");
+    // Replace this delay with the reset request when the backend exists. Then show
+    // "If an account uses this email, we sent a reset link." for every address,
+    // so nobody can use this form to find out who has an account.
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    setMessage("Reset emails are not connected yet. No email was sent.");
+  }
+
+  return (
+    <form method="post" noValidate onSubmit={handleSubmit(onSubmit)}>
+      {/* The ids start with the form's name because Next.js keeps the previous page hidden in the DOM. */}
+      <FieldGroup>
+        <Field data-invalid={!!errors.email}>
+          <FieldLabel htmlFor="forgot-email">Email</FieldLabel>
+          <Input
+            id="forgot-email"
+            type="email"
+            autoComplete="email"
+            aria-invalid={!!errors.email}
+            aria-describedby={errors.email && "forgot-email-error"}
+            className="h-10 pointer-coarse:h-11"
+            {...register("email")}
+          />
+          <FieldError id="forgot-email-error" errors={[errors.email]} />
+        </Field>
+        <Button
+          type="submit"
+          disabled={isSubmitting}
+          className="h-10 w-full hover:bg-primary-deep pointer-coarse:h-11"
+        >
+          {isSubmitting && <LoaderCircleIcon className="animate-spin" />}
+          {isSubmitting ? "Sending link" : "Send reset link"}
+        </Button>
+        {/* Always on the page, so screen readers announce the text when it changes. */}
+        <p role="status" className="min-h-5 text-sm">
+          {message}
+        </p>
+      </FieldGroup>
+    </form>
+  );
+}

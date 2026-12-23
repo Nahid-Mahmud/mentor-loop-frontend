@@ -6,6 +6,7 @@ import { LoaderCircleIcon } from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
 
 import { GoogleButton } from "@/components/auth/google-button";
+import { PasswordInput } from "@/components/auth/password-input";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -35,7 +36,13 @@ export function RegisterForm() {
     formState: { errors, isSubmitting },
   } = useForm<RegisterValues>({
     resolver: zodResolver(registerSchema),
-    defaultValues: { name: "", email: "", password: "", role: "student" },
+    defaultValues: {
+      name: "",
+      email: "",
+      password: "",
+      confirmPassword: "",
+      role: "student",
+    },
   });
 
   async function onSubmit() {
@@ -50,6 +57,7 @@ export function RegisterForm() {
   return (
     // method="post" keeps the password out of the URL if someone submits before JavaScript loads.
     <form method="post" noValidate onSubmit={handleSubmit(onSubmit)}>
+      {/* The ids start with the form's name because Next.js keeps the previous page hidden in the DOM. */}
       <FieldGroup>
         <GoogleButton
           disabled={isSubmitting}
@@ -87,48 +95,71 @@ export function RegisterForm() {
           />
         </FieldSet>
         <Field data-invalid={!!errors.name}>
-          <FieldLabel htmlFor="name">Name</FieldLabel>
+          <FieldLabel htmlFor="register-name">Name</FieldLabel>
           <Input
-            id="name"
+            id="register-name"
             autoComplete="name"
             aria-invalid={!!errors.name}
-            aria-describedby={errors.name && "name-error"}
+            aria-describedby={errors.name && "register-name-error"}
             className="h-10 pointer-coarse:h-11"
             {...register("name")}
           />
-          <FieldError id="name-error" errors={[errors.name]} />
+          <FieldError id="register-name-error" errors={[errors.name]} />
         </Field>
         <Field data-invalid={!!errors.email}>
-          <FieldLabel htmlFor="email">Email</FieldLabel>
+          <FieldLabel htmlFor="register-email">Email</FieldLabel>
           <Input
-            id="email"
+            id="register-email"
             type="email"
             autoComplete="email"
             aria-invalid={!!errors.email}
-            aria-describedby={errors.email && "email-error"}
+            aria-describedby={errors.email && "register-email-error"}
             className="h-10 pointer-coarse:h-11"
             {...register("email")}
           />
-          <FieldError id="email-error" errors={[errors.email]} />
+          <FieldError id="register-email-error" errors={[errors.email]} />
         </Field>
         <Field data-invalid={!!errors.password}>
-          <FieldLabel htmlFor="password">Password</FieldLabel>
-          <Input
-            id="password"
-            type="password"
+          <FieldLabel htmlFor="register-password">Password</FieldLabel>
+          <PasswordInput
+            id="register-password"
             autoComplete="new-password"
             aria-invalid={!!errors.password}
-            aria-describedby={errors.password ? "password-error" : "password-help"}
-            className="h-10 pointer-coarse:h-11"
-            {...register("password")}
+            aria-describedby={
+              errors.password
+                ? "register-password-error"
+                : "register-password-help"
+            }
+            // After a failed submit, changing the password checks the confirm field again.
+            {...register("password", { deps: "confirmPassword" })}
           />
           {errors.password ? (
-            <FieldError id="password-error" errors={[errors.password]} />
+            <FieldError
+              id="register-password-error"
+              errors={[errors.password]}
+            />
           ) : (
-            <FieldDescription id="password-help">
+            <FieldDescription id="register-password-help">
               At least 8 characters.
             </FieldDescription>
           )}
+        </Field>
+        <Field data-invalid={!!errors.confirmPassword}>
+          <FieldLabel htmlFor="register-confirm">Confirm password</FieldLabel>
+          <PasswordInput
+            id="register-confirm"
+            label="confirm password"
+            autoComplete="new-password"
+            aria-invalid={!!errors.confirmPassword}
+            aria-describedby={
+              errors.confirmPassword && "register-confirm-error"
+            }
+            {...register("confirmPassword")}
+          />
+          <FieldError
+            id="register-confirm-error"
+            errors={[errors.confirmPassword]}
+          />
         </Field>
         <Button
           type="submit"
