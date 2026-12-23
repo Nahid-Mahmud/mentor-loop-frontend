@@ -1,6 +1,5 @@
 "use client";
 
-import { useTransition } from "react";
 import Link from "next/link";
 import { LayoutDashboardIcon, LogOutIcon } from "lucide-react";
 
@@ -15,8 +14,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { logout } from "@/lib/auth/actions";
+import { toast } from "@/components/ui/toast";
 import { getInitials } from "@/lib/format";
+import { getErrorMessage } from "@/redux/errors";
+import { useLogoutMutation } from "@/redux/features/auth/auth.api";
 import type { User } from "@/types";
 
 type UserMenuProps = {
@@ -26,12 +27,29 @@ type UserMenuProps = {
 };
 
 export function UserMenu({ user, showName = false }: UserMenuProps) {
-  const [isPending, startTransition] = useTransition();
+  const [logout, { isLoading }] = useLogoutMutation();
+
+  async function handleLogout() {
+    try {
+      await logout().unwrap();
+      // A full page load, so nothing of this user stays in memory.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      window.location.assign("/");
+    } catch (error) {
+      toast.add({
+        title: getErrorMessage(
+          error,
+          "You are still logged in. Check your connection and try again."
+        ),
+        type: "error",
+      });
+    }
+  }
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        disabled={isPending}
+        disabled={isLoading}
         render={
           <Button
             variant="ghost"
@@ -70,7 +88,7 @@ export function UserMenu({ user, showName = false }: UserMenuProps) {
           </DropdownMenuItem>
           <DropdownMenuItem
             className="h-10 pointer-coarse:h-11"
-            onClick={() => startTransition(() => logout())}
+            onClick={handleLogout}
           >
             <LogOutIcon />
             Log out

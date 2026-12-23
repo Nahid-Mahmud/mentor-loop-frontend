@@ -1,20 +1,36 @@
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
-import { users } from "@/lib/mock/users";
+import { ApiError, apiFetch } from "@/lib/api/server";
+import type { ApiResponse } from "@/redux/types";
 import type { Role, User } from "@/types";
 
 /**
- * Holds the user's id as plain text, so anyone can change it to become another user.
- * Replace it with the real JWT session before deploying.
+ * The logged-in user, or null for a guest. Asks the backend, so a block or a new role
+ * applies at once. `cache` shares one request between all parts of a page.
  */
-export const SESSION_COOKIE = "mock_session";
+export const getSession = cache(async (): Promise<User | null> => {
+  const cookieStore = await cookies();
+  // proxy.ts already replaced an expired access token, if the user still has a session.
+  if (!cookieStore.has("access_token")) return null;
 
-/** The logged-in user, or null for a guest. */
-export async function getSession(): Promise<User | null> {
-  const userId = (await cookies()).get(SESSION_COOKIE)?.value;
-  return users.find((user) => user.id === userId && !user.isBlocked) ?? null;
-}
+  try {
+    const { data } = await apiFetch<ApiResponse<User>>("/users/me", {
+      cookies: cookieStore.toString(),
+    });
+    return data;
+  } catch (error) {
+    // 401: the session ended. 403: the account is blocked.
+    if (
+      error instanceof ApiError &&
+      (error.status === 401 || error.status === 403)
+    ) {
+      return null;
+    }
+    throw error;
+  }
+});
 
 /** Use in private pages. Guests go to the login page. */
 export async function requireUser(): Promise<User> {

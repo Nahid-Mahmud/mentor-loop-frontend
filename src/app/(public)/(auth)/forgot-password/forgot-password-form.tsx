@@ -17,25 +17,37 @@ import {
   forgotPasswordSchema,
   type ForgotPasswordValues,
 } from "@/lib/validations/auth";
+import { getErrorMessage } from "@/redux/errors";
+import { useForgetPasswordMutation } from "@/redux/features/auth/auth.api";
 
 export function ForgotPasswordForm() {
   const [message, setMessage] = useState("");
+  const [sendResetLink] = useForgetPasswordMutation();
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm<ForgotPasswordValues>({
     resolver: zodResolver(forgotPasswordSchema),
     defaultValues: { email: "" },
   });
 
-  async function onSubmit() {
+  async function onSubmit(values: ForgotPasswordValues) {
     setMessage("");
-    // Replace this delay with the reset request when the backend exists. Then show
-    // "If an account uses this email, we sent a reset link." for every address,
-    // so nobody can use this form to find out who has an account.
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    setMessage("Reset emails are not connected yet. No email was sent.");
+    try {
+      // The backend sends the same message for every address, so nobody can use this form to
+      // find out who has an account.
+      const { message } = await sendResetLink(values).unwrap();
+      setMessage(message);
+    } catch (error) {
+      setError("root", {
+        message: getErrorMessage(
+          error,
+          "No email was sent. Check your connection and try again."
+        ),
+      });
+    }
   }
 
   return (
@@ -63,6 +75,7 @@ export function ForgotPasswordForm() {
           {isSubmitting && <LoaderCircleIcon className="animate-spin" />}
           {isSubmitting ? "Sending link" : "Send reset link"}
         </Button>
+        <FieldError errors={[errors.root]} />
         {/* Always on the page, so screen readers announce the text when it changes. */}
         <p role="status" className="min-h-5 text-sm">
           {message}

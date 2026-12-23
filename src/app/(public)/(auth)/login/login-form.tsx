@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { Suspense } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { LoaderCircleIcon } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -17,19 +18,31 @@ import {
   FieldSeparator,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { login } from "@/lib/auth/actions";
+import { isSafePath } from "@/lib/auth/safe-path";
 import { loginSchema, type LoginValues } from "@/lib/validations/auth";
+import { getErrorMessage } from "@/redux/errors";
+import { useLoginMutation } from "@/redux/features/auth/auth.api";
 
-// These emails belong to users in src/lib/mock/users.ts.
+// The backend creates these users with "pnpm db:seed".
+const demoPassword = process.env.NEXT_PUBLIC_DEMO_PASSWORD;
 const demoLogins = [
   { label: "Student", email: "student@example.com" },
   { label: "Instructor", email: "instructor@example.com" },
   { label: "Admin", email: "admin@example.com" },
 ];
 
+/** The backend adds one of these codes to the URL when a Google login fails. */
+const googleErrors: Record<string, string> = {
+  cancelled: "You cancelled the Google login.",
+  blocked: "This account is blocked, so you cannot log in.",
+  google_failed: "The Google login did not work. Try again.",
+  google_unavailable: "Google login is not available right now.",
+};
+
 export function LoginForm() {
-  const [isPending, startTransition] = useTransition();
-  const [message, setMessage] = useState("");
+  const [login, { isLoading, isSuccess }] = useLoginMutation();
+  // After a login, the form stays disabled until the next page opens.
+  const isPending = isLoading || isSuccess;
   const {
     register,
     handleSubmit,
@@ -40,31 +53,38 @@ export function LoginForm() {
     defaultValues: { email: "", password: "" },
   });
 
-  function logIn(email: string) {
-    setMessage("");
-    // Set by proxy.ts when a guest opens a private page. The server checks that it is safe.
-    const redirectTo = new URLSearchParams(window.location.search).get(
-      "redirect"
-    );
-
-    startTransition(async () => {
-      // A successful login redirects, so a result means that it failed.
-      const result = await login(email, redirectTo);
-      if (result) {
-        setError("email", { message: result.error }, { shouldFocus: true });
-      }
-    });
+  async function logIn(values: LoginValues) {
+    try {
+      const { data } = await login(values).unwrap();
+      // Set by proxy.ts when a guest opens a private page.
+      const redirectTo = new URLSearchParams(window.location.search).get(
+        "redirect"
+      );
+      // A full page load, so nothing that was loaded for a guest stays in memory.
+      window.location.assign(
+        redirectTo && isSafePath(redirectTo)
+          ? redirectTo
+          : `/dashboard/${data.user.role}`
+      );
+    } catch (error) {
+      setError("root", {
+        message: getErrorMessage(
+          error,
+          "You are not logged in. Check your connection and try again."
+        ),
+      });
+    }
   }
 
   return (
     // method="post" keeps the password out of the URL if someone submits before JavaScript loads.
-    <form method="post" noValidate onSubmit={handleSubmit(({ email }) => logIn(email))}>
+    <form method="post" noValidate onSubmit={handleSubmit(logIn)}>
       {/* The ids start with the form's name because Next.js keeps the previous page hidden in the DOM. */}
       <FieldGroup>
-        <GoogleButton
-          disabled={isPending}
-          onClick={() => setMessage("Google login is not connected yet.")}
-        />
+        <GoogleButton disabled={isPending} />
+        <Suspense>
+          <GoogleError />
+        </Suspense>
         <FieldSeparator>or</FieldSeparator>
         <Field data-invalid={!!errors.email}>
           <FieldLabel htmlFor="login-email">Email</FieldLabel>
@@ -104,34 +124,40 @@ export function LoginForm() {
           {isPending && <LoaderCircleIcon className="animate-spin" />}
           {isPending ? "Logging in" : "Log in"}
         </Button>
-        {/* Always on the page, so screen readers announce the text when it changes. */}
-        <p role="status" className="min-h-5 text-sm">
-          {message}
-        </p>
-        <div
-          role="group"
-          aria-labelledby="login-demo-label"
-          className="flex flex-col gap-2"
-        >
-          <p id="login-demo-label" className="text-sm text-muted-foreground">
-            Try a demo account
-          </p>
-          <div className="grid grid-cols-3 gap-2">
-            {demoLogins.map(({ label, email }) => (
-              <Button
-                key={email}
-                type="button"
-                variant="outline"
-                disabled={isPending}
-                onClick={() => logIn(email)}
-                className="h-10 pointer-coarse:h-11"
-              >
-                {label}
-              </Button>
-            ))}
+        <FieldError errors={[errors.root]} />
+        {demoPassword && (
+          <div
+            role="group"
+            aria-labelledby="login-demo-label"
+            className="flex flex-col gap-2"
+          >
+            <p id="login-demo-label" className="text-sm text-muted-foreground">
+              Try a demo account
+            </p>
+            <div className="grid grid-cols-3 gap-2">
+              {demoLogins.map(({ label, email }) => (
+                <Button
+                  key={email}
+                  type="button"
+                  variant="outline"
+                  disabled={isPending}
+                  onClick={() => logIn({ email, password: demoPassword })}
+                  className="h-10 pointer-coarse:h-11"
+                >
+                  {label}
+                </Button>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
       </FieldGroup>
     </form>
   );
+}
+
+/** Says why a Google login failed. It reads the URL, so it needs Suspense around it. */
+function GoogleError() {
+  const code = useSearchParams().get("error");
+  const message = code && googleErrors[code];
+  return message ? <FieldError>{message}</FieldError> : null;
 }

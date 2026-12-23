@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { LoaderCircleIcon } from "lucide-react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 
 import { GoogleButton } from "@/components/auth/google-button";
 import { PasswordInput } from "@/components/auth/password-input";
@@ -20,7 +20,10 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { toast } from "@/components/ui/toast";
 import { registerSchema, type RegisterValues } from "@/lib/validations/auth";
+import { getErrorMessage, getErrorStatus } from "@/redux/errors";
+import { useRegisterMutation } from "@/redux/features/auth/auth.api";
 
 const roles = [
   { value: "student", label: "Learn as a student" },
@@ -28,11 +31,14 @@ const roles = [
 ] as const;
 
 export function RegisterForm() {
-  const [message, setMessage] = useState("");
+  const router = useRouter();
+  const [createAccount] = useRegisterMutation();
   const {
     control,
     register,
     handleSubmit,
+    reset,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm<RegisterValues>({
     resolver: zodResolver(registerSchema),
@@ -45,13 +51,28 @@ export function RegisterForm() {
     },
   });
 
-  async function onSubmit() {
-    setMessage("");
-    // Replace this delay with the register request when the backend exists.
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    setMessage(
-      "Your details look right, but sign-up is not connected yet. No account was created."
-    );
+  const role = useWatch({ control, name: "role" });
+
+  async function onSubmit(values: RegisterValues) {
+    try {
+      const { message } = await createAccount(values).unwrap();
+      // Next.js can keep this page in memory, so the password must not stay in the form.
+      reset();
+      toast.add({ title: message, type: "success" });
+      router.push("/login");
+    } catch (error) {
+      const isEmailTaken = getErrorStatus(error) === 409;
+      setError(
+        isEmailTaken ? "email" : "root",
+        {
+          message: getErrorMessage(
+            error,
+            "The account was not created. Check your connection and try again."
+          ),
+        },
+        { shouldFocus: isEmailTaken }
+      );
+    }
   }
 
   return (
@@ -59,10 +80,7 @@ export function RegisterForm() {
     <form method="post" noValidate onSubmit={handleSubmit(onSubmit)}>
       {/* The ids start with the form's name because Next.js keeps the previous page hidden in the DOM. */}
       <FieldGroup>
-        <GoogleButton
-          disabled={isSubmitting}
-          onClick={() => setMessage("Google sign-up is not connected yet.")}
-        />
+        <GoogleButton role={role} disabled={isSubmitting} />
         <FieldSeparator>or</FieldSeparator>
         <FieldSet>
           <FieldLegend id="role-label" variant="label">
@@ -169,10 +187,7 @@ export function RegisterForm() {
           {isSubmitting && <LoaderCircleIcon className="animate-spin" />}
           {isSubmitting ? "Creating account" : "Create account"}
         </Button>
-        {/* Always on the page, so screen readers announce the text when it changes. */}
-        <p role="status" className="min-h-5 text-sm">
-          {message}
-        </p>
+        <FieldError errors={[errors.root]} />
       </FieldGroup>
     </form>
   );

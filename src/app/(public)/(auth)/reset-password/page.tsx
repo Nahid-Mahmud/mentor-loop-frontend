@@ -1,5 +1,8 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+
+import { Skeleton } from "@/components/ui/skeleton";
 
 import { ResetPasswordForm } from "./reset-password-form";
 
@@ -8,8 +11,7 @@ export const metadata: Metadata = {
   description: "Set a new password for your MentorLoop account.",
 };
 
-// The emailed link will add a token to the URL, such as /reset-password?token=abc.
-// Read it here, and handle an expired link, when the backend exists.
+// The emailed link has a token, such as /reset-password?token=abc.
 export default function ResetPasswordPage() {
   return (
     <>
@@ -21,7 +23,9 @@ export default function ResetPasswordPage() {
           You will use it the next time you log in.
         </p>
       </div>
-      <ResetPasswordForm />
+      <Suspense fallback={<Skeleton className="h-60" />}>
+        <ResetPasswordForm />
+      </Suspense>
       <p className="text-sm">
         <Link
           href="/login"
