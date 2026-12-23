@@ -1,5 +1,6 @@
 import {
   BookOpenIcon,
+  CircleUserIcon,
   LayoutDashboardIcon,
   ReceiptTextIcon,
   TagsIcon,
@@ -41,6 +42,11 @@ export const dashboardNav: Record<Role, DashboardLink[]> = {
       href: "/dashboard/instructor/students",
       label: "Students",
       icon: UsersIcon,
+    },
+    {
+      href: "/dashboard/instructor/profile",
+      label: "Profile",
+      icon: CircleUserIcon,
     },
   ],
   admin: [
