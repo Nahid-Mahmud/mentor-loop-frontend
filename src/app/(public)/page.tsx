@@ -1,10 +1,12 @@
+import { Categories } from "@/components/home/categories";
 import { Hero } from "@/components/home/hero";
 
-// Each home page section is one file in src/components/home, listed here in order.
+// The home page sections, in order.
 export default function HomePage() {
   return (
     <>
       <Hero />
+      <Categories />
     </>
   );
 }
