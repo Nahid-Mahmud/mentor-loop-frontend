@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { LoaderCircleIcon } from "lucide-react";
 import { useForm } from "react-hook-form";
 
+import { Captcha } from "@/components/auth/capthca";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -13,6 +14,8 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { captchaMissingMessage } from "@/config/captcha";
+import { useCaptcha } from "@/hooks/use-capthca";
 import {
   forgotPasswordSchema,
   type ForgotPasswordValues,
@@ -33,12 +36,27 @@ export function ForgotPasswordForm() {
     defaultValues: { email: "" },
   });
 
+  const {
+    ref: captchaRef,
+    token: captchaToken,
+    setToken: setCaptchaToken,
+    reset: resetCaptcha,
+    isReady: isCaptchaReady,
+  } = useCaptcha();
+
   async function onSubmit(values: ForgotPasswordValues) {
     setMessage("");
+    if (!isCaptchaReady) {
+      setError("root", { message: captchaMissingMessage });
+      return;
+    }
     try {
       // The backend sends the same message for every address, so nobody can use this form to
       // find out who has an account.
-      const { message } = await sendResetLink(values).unwrap();
+      const { message } = await sendResetLink({
+        ...values,
+        captchaToken: captchaToken ?? undefined,
+      }).unwrap();
       setMessage(message);
     } catch (error) {
       setError("root", {
@@ -47,6 +65,9 @@ export function ForgotPasswordForm() {
           "No email was sent. Check your connection and try again."
         ),
       });
+    } finally {
+      // Google accepts each token once, so the next try needs a new one.
+      resetCaptcha();
     }
   }
 
@@ -67,9 +88,10 @@ export function ForgotPasswordForm() {
           />
           <FieldError id="forgot-email-error" errors={[errors.email]} />
         </Field>
+        <Captcha ref={captchaRef} onChange={setCaptchaToken} />
         <Button
           type="submit"
-          disabled={isSubmitting}
+          disabled={isSubmitting || !isCaptchaReady}
           className="h-10 w-full hover:bg-primary-deep pointer-coarse:h-11"
         >
           {isSubmitting && <LoaderCircleIcon className="animate-spin" />}

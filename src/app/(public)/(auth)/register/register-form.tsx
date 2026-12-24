@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { LoaderCircleIcon } from "lucide-react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 
+import { Captcha } from "@/components/auth/capthca";
 import { GoogleButton } from "@/components/auth/google-button";
 import { PasswordInput } from "@/components/auth/password-input";
 import { Button } from "@/components/ui/button";
@@ -21,6 +22,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { toast } from "@/components/ui/toast";
+import { captchaMissingMessage } from "@/config/captcha";
+import { useCaptcha } from "@/hooks/use-capthca";
 import { registerSchema, type RegisterValues } from "@/lib/validations/auth";
 import { getErrorMessage, getErrorStatus } from "@/redux/errors";
 import { useRegisterMutation } from "@/redux/features/auth/auth.api";
@@ -53,9 +56,24 @@ export function RegisterForm() {
 
   const role = useWatch({ control, name: "role" });
 
+  const {
+    ref: captchaRef,
+    token: captchaToken,
+    setToken: setCaptchaToken,
+    reset: resetCaptcha,
+    isReady: isCaptchaReady,
+  } = useCaptcha();
+
   async function onSubmit(values: RegisterValues) {
+    if (!isCaptchaReady) {
+      setError("root", { message: captchaMissingMessage });
+      return;
+    }
     try {
-      const { message } = await createAccount(values).unwrap();
+      const { message } = await createAccount({
+        ...values,
+        captchaToken: captchaToken ?? undefined,
+      }).unwrap();
       // Next.js can keep this page in memory, so the password must not stay in the form.
       reset();
       toast.add({ title: message, type: "success" });
@@ -72,6 +90,9 @@ export function RegisterForm() {
         },
         { shouldFocus: isEmailTaken }
       );
+    } finally {
+      // Google accepts each token once, so the next try needs a new one.
+      resetCaptcha();
     }
   }
 
@@ -184,9 +205,10 @@ export function RegisterForm() {
             errors={[errors.confirmPassword]}
           />
         </Field>
+        <Captcha ref={captchaRef} onChange={setCaptchaToken} />
         <Button
           type="submit"
-          disabled={isSubmitting}
+          disabled={isSubmitting || !isCaptchaReady}
           className="h-10 w-full hover:bg-primary-deep pointer-coarse:h-11"
         >
           {isSubmitting && <LoaderCircleIcon className="animate-spin" />}

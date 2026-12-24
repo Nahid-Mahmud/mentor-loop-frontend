@@ -10,18 +10,15 @@ import { useForm } from "react-hook-form";
 import { GoogleButton } from "@/components/auth/google-button";
 import { PasswordInput } from "@/components/auth/password-input";
 import { Button } from "@/components/ui/button";
-import {
-  Field,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-  FieldSeparator,
-} from "@/components/ui/field";
+import { Field, FieldError, FieldGroup, FieldLabel, FieldSeparator } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { isSafePath } from "@/lib/auth/safe-path";
 import { loginSchema, type LoginValues } from "@/lib/validations/auth";
 import { getErrorMessage } from "@/redux/errors";
 import { useLoginMutation } from "@/redux/features/auth/auth.api";
+import { useCaptcha } from "@/hooks/use-capthca";
+import { captchaMissingMessage } from "@/config/captcha";
+import { Captcha } from "@/components/auth/capthca";
 
 // The backend creates these users with "pnpm db:seed".
 const demoPassword = process.env.NEXT_PUBLIC_DEMO_PASSWORD;
@@ -53,26 +50,31 @@ export function LoginForm() {
     defaultValues: { email: "", password: "" },
   });
 
+  const {
+    ref: captchaRef,
+    token: captchaToken,
+    setToken: setCaptchaToken,
+    reset: resetCaptcha,
+    isReady: isCaptchaReady,
+  } = useCaptcha();
+
   async function logIn(values: LoginValues) {
+    if (!isCaptchaReady) {
+      setError("root", { message: captchaMissingMessage });
+      return;
+    }
     try {
-      const { data } = await login(values).unwrap();
+      const { data } = await login({ ...values, captchaToken: captchaToken ?? undefined }).unwrap();
       // Set by proxy.ts when a guest opens a private page.
-      const redirectTo = new URLSearchParams(window.location.search).get(
-        "redirect"
-      );
+      const redirectTo = new URLSearchParams(window.location.search).get("redirect");
       // A full page load, so nothing that was loaded for a guest stays in memory.
-      window.location.assign(
-        redirectTo && isSafePath(redirectTo)
-          ? redirectTo
-          : `/dashboard/${data.user.role}`
-      );
+      window.location.assign(redirectTo && isSafePath(redirectTo) ? redirectTo : `/dashboard/${data.user.role}`);
     } catch (error) {
       setError("root", {
-        message: getErrorMessage(
-          error,
-          "You are not logged in. Check your connection and try again."
-        ),
+        message: getErrorMessage(error, "You are not logged in. Check your connection and try again."),
       });
+    } finally {
+      resetCaptcha();
     }
   }
 
@@ -116,9 +118,10 @@ export function LoginForm() {
         >
           Forgot password?
         </Link>
+        <Captcha ref={captchaRef} onChange={setCaptchaToken} />
         <Button
           type="submit"
-          disabled={isPending}
+          disabled={isPending || !isCaptchaReady}
           className="h-10 w-full hover:bg-primary-deep pointer-coarse:h-11"
         >
           {isPending && <LoaderCircleIcon className="animate-spin" />}
@@ -126,11 +129,7 @@ export function LoginForm() {
         </Button>
         <FieldError errors={[errors.root]} />
         {demoPassword && (
-          <div
-            role="group"
-            aria-labelledby="login-demo-label"
-            className="flex flex-col gap-2"
-          >
+          <div role="group" aria-labelledby="login-demo-label" className="flex flex-col gap-2">
             <p id="login-demo-label" className="text-sm text-muted-foreground">
               Try a demo account
             </p>
