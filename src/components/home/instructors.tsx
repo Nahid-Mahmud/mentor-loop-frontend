@@ -2,9 +2,8 @@ import Link from "next/link";
 
 import { Container } from "@/components/layout/container";
 import { LinkButton } from "@/components/shared/link-button";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { UserAvatar } from "@/components/shared/user-avatar";
 import { getInstructors } from "@/lib/api/public";
-import { getInitials } from "@/lib/format";
 
 const MAX_INSTRUCTORS = 6;
 
@@ -24,7 +23,7 @@ export async function Instructors() {
           </LinkButton>
         </div>
         <ul className="divide-y border-y">
-          {instructors.map(({ id, name, expertise, courses }) => {
+          {instructors.map(({ id, name, photoUrl, expertise, courses }) => {
             const count = courses.length;
 
             return (
@@ -32,9 +31,7 @@ export async function Instructors() {
                 key={id}
                 className="relative flex items-center gap-4 py-4 transition-colors hover:bg-muted has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
               >
-                <Avatar size="lg" aria-hidden="true">
-                  <AvatarFallback>{getInitials(name)}</AvatarFallback>
-                </Avatar>
+                <UserAvatar user={{ name, photoUrl }} size="lg" />
                 <div className="flex-1 sm:grid sm:grid-cols-2 sm:items-center sm:gap-4">
                   <h3 className="text-lg font-semibold">
                     {/* after:inset-0 stretches the link over the whole row. */}

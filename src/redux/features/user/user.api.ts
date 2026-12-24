@@ -1,6 +1,7 @@
 import { baseApi } from "@/redux/baseApi";
 import { refreshPages } from "@/redux/refresh-pages";
 import type { ApiResponse, PaginatedResponse } from "@/redux/types";
+import type { AccountValues } from "@/lib/validations/profile";
 import type { Role, User } from "@/types";
 
 export type UserQuery = {
@@ -18,6 +19,27 @@ export const userApi = baseApi.injectEndpoints({
     getMe: builder.query<ApiResponse<User>, void>({
       query: () => ({ url: "/users/me" }),
       providesTags: ["User"],
+    }),
+
+    /** Changes the own name. Without a new photo, the current one stays. */
+    updateMe: builder.mutation<ApiResponse<User>, AccountValues>({
+      query: ({ name, photo }) => {
+        const data = new FormData();
+        data.append("name", name);
+        if (photo) data.append("photo", photo);
+        return { url: "/users/me", method: "PATCH", data };
+      },
+      // All of these show names of users.
+      invalidatesTags: [
+        "User",
+        "Instructor",
+        "Course",
+        "Review",
+        "Enrollment",
+        "Payment",
+      ],
+      onQueryStarted: (_, { queryFulfilled }) =>
+        refreshPages(queryFulfilled, ["instructors", "courses"]),
     }),
 
     // Only an admin can use the endpoints below.
@@ -62,6 +84,7 @@ export const userApi = baseApi.injectEndpoints({
 
 export const {
   useGetMeQuery,
+  useUpdateMeMutation,
   useGetUsersQuery,
   useChangeRoleMutation,
   useSetBlockedMutation,

@@ -55,7 +55,7 @@ export function InstructorOverview() {
               expertise and a short bio.
             </CardDescription>
             <CardAction>
-              <LinkButton href="/dashboard/instructor/profile">
+              <LinkButton href="/dashboard/profile">
                 Fill in profile
               </LinkButton>
             </CardAction>

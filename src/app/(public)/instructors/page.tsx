@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { Container } from "@/components/layout/container";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { UserAvatar } from "@/components/shared/user-avatar";
 import {
   Empty,
   EmptyDescription,
@@ -10,7 +10,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import { getInstructors } from "@/lib/api/public";
-import { formatPrice, formatSeatsLeft, getInitials } from "@/lib/format";
+import { formatPrice, formatSeatsLeft } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "Instructors",
@@ -46,7 +46,7 @@ export default async function InstructorsPage() {
       )}
 
       <div className="divide-y border-y empty:hidden">
-        {instructors.map(({ id, name, expertise, bio, courses }) => {
+        {instructors.map(({ id, name, photoUrl, expertise, bio, courses }) => {
           return (
             // The id lets other pages link here, such as /instructors#mei-lin-tan.
             // scroll-mt keeps the name clear of the sticky navbar.
@@ -57,9 +57,7 @@ export default async function InstructorsPage() {
             >
               <div className="flex flex-col gap-4">
                 <div className="flex items-center gap-4">
-                  <Avatar size="lg" aria-hidden="true">
-                    <AvatarFallback>{getInitials(name)}</AvatarFallback>
-                  </Avatar>
+                  <UserAvatar user={{ name, photoUrl }} size="lg" />
                   <div>
                     <h2 className="text-lg font-semibold">{name}</h2>
                     <p className="text-sm text-muted-foreground">{expertise}</p>

@@ -3,9 +3,9 @@ import { baseApi } from "@/redux/baseApi";
 import type { ApiResponse } from "@/redux/types";
 import type { Review, User } from "@/types";
 
-/** The backend sends the student's name with the review, not only the id. */
+/** The backend sends the student's name and photo with the review, not only the id. */
 export type ReviewWithStudent = Omit<Review, "studentId"> & {
-  student: Pick<User, "id" | "name">;
+  student: Pick<User, "id" | "name" | "photoUrl">;
 };
 
 export const reviewApi = baseApi.injectEndpoints({

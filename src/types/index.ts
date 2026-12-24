@@ -18,6 +18,8 @@ export type CourseLevel = "Beginner" | "Intermediate" | "Advanced";
 export type Instructor = {
   id: string;
   name: string;
+  /** Null until the user adds a photo. */
+  photoUrl: string | null;
   expertise: string;
   bio: string;
 };
@@ -57,6 +59,8 @@ export type User = {
   id: string;
   name: string;
   email: string;
+  /** Null until the user adds a photo. */
+  photoUrl: string | null;
   role: Role;
   isBlocked: boolean;
   /** Year, month and day, such as "2026-09-14". */

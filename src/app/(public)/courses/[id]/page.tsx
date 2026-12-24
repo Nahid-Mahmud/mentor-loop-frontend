@@ -7,7 +7,7 @@ import { ArrowLeftIcon } from "lucide-react";
 import { CourseReviews } from "@/components/courses/course-reviews";
 import { EnrollButton } from "@/components/courses/enroll-button";
 import { Container } from "@/components/layout/container";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { UserAvatar } from "@/components/shared/user-avatar";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -29,7 +29,6 @@ import {
   formatDate,
   formatPrice,
   formatSeatsLeft,
-  getInitials,
   getScheduleRows,
   htmlToText,
 } from "@/lib/format";
@@ -156,9 +155,7 @@ export default async function CoursePage({
           <section className="flex flex-col gap-4">
             <h2 className="text-lg font-semibold">Your instructor</h2>
             <div className="flex items-center gap-4">
-              <Avatar size="lg" aria-hidden="true">
-                <AvatarFallback>{getInitials(instructor.name)}</AvatarFallback>
-              </Avatar>
+              <UserAvatar user={instructor} size="lg" />
               <div>
                 <Link
                   href={`/instructors#${instructor.id}`}

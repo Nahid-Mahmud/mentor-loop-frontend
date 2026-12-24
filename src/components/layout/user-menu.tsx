@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { LayoutDashboardIcon, LogOutIcon } from "lucide-react";
+import { CircleUserIcon, LayoutDashboardIcon, LogOutIcon } from "lucide-react";
 
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { UserAvatar } from "@/components/shared/user-avatar";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -15,7 +15,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { toast } from "@/components/ui/toast";
-import { getInitials } from "@/lib/format";
 import { getErrorMessage } from "@/redux/errors";
 import { useLogoutMutation } from "@/redux/features/auth/auth.api";
 import type { User } from "@/types";
@@ -62,9 +61,7 @@ export function UserMenu({ user, showName = false }: UserMenuProps) {
           />
         }
       >
-        <Avatar>
-          <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
-        </Avatar>
+        <UserAvatar user={user} />
         {showName && <span className="truncate">{user.name}</span>}
         <span className="sr-only">Open account menu</span>
       </DropdownMenuTrigger>
@@ -85,6 +82,13 @@ export function UserMenu({ user, showName = false }: UserMenuProps) {
           >
             <LayoutDashboardIcon />
             Dashboard
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            className="h-10 pointer-coarse:h-11"
+            render={<Link href="/dashboard/profile" />}
+          >
+            <CircleUserIcon />
+            Profile
           </DropdownMenuItem>
           <DropdownMenuItem
             className="h-10 pointer-coarse:h-11"

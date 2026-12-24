@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { StarIcon } from "lucide-react";
 
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { formatDate, getInitials } from "@/lib/format";
+import { UserAvatar } from "@/components/shared/user-avatar";
+import { formatDate } from "@/lib/format";
 import type { ReviewWithStudent } from "@/redux/features/review/review.api";
 
 type ReviewItemProps = {
@@ -20,9 +20,7 @@ export function ReviewItem({ review, nameNote, children }: ReviewItemProps) {
   return (
     <li className="flex flex-col gap-3 py-5">
       <div className="flex items-center gap-3">
-        <Avatar aria-hidden="true">
-          <AvatarFallback>{getInitials(name)}</AvatarFallback>
-        </Avatar>
+        <UserAvatar user={review.student} />
         <div className="text-sm">
           <p className="font-medium">
             {name}

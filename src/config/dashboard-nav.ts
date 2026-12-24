@@ -13,6 +13,13 @@ import type { Role } from "@/types";
 
 type DashboardLink = { href: string; label: string; icon: LucideIcon };
 
+/** Every role shares this page. */
+const profileLink: DashboardLink = {
+  href: "/dashboard/profile",
+  label: "Profile",
+  icon: CircleUserIcon,
+};
+
 /** The sidebar menu for each role. Add a link here when its page exists. */
 export const dashboardNav: Record<Role, DashboardLink[]> = {
   student: [
@@ -27,6 +34,7 @@ export const dashboardNav: Record<Role, DashboardLink[]> = {
       label: "Transactions",
       icon: ReceiptTextIcon,
     },
+    profileLink,
   ],
   instructor: [
     {
@@ -49,11 +57,7 @@ export const dashboardNav: Record<Role, DashboardLink[]> = {
       label: "My reviews",
       icon: StarIcon,
     },
-    {
-      href: "/dashboard/instructor/profile",
-      label: "Profile",
-      icon: CircleUserIcon,
-    },
+    profileLink,
   ],
   admin: [
     { href: "/dashboard/admin", label: "Overview", icon: LayoutDashboardIcon },
@@ -68,5 +72,6 @@ export const dashboardNav: Record<Role, DashboardLink[]> = {
       label: "Payments",
       icon: ReceiptTextIcon,
     },
+    profileLink,
   ],
 };
