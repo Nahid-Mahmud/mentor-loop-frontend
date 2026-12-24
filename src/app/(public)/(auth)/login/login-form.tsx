@@ -7,6 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { LoaderCircleIcon } from "lucide-react";
 import { useForm } from "react-hook-form";
 
+import { DemoAccounts } from "@/components/auth/demo-accounts";
 import { GoogleButton } from "@/components/auth/google-button";
 import { PasswordInput } from "@/components/auth/password-input";
 import { Button } from "@/components/ui/button";
@@ -19,14 +20,6 @@ import { useLoginMutation } from "@/redux/features/auth/auth.api";
 import { useCaptcha } from "@/hooks/use-capthca";
 import { captchaMissingMessage } from "@/config/captcha";
 import { Captcha } from "@/components/auth/capthca";
-
-// The backend creates these users with "pnpm db:seed".
-const demoPassword = process.env.NEXT_PUBLIC_DEMO_PASSWORD;
-const demoLogins = [
-  { label: "Student", email: "student@example.com" },
-  { label: "Instructor", email: "instructor@example.com" },
-  { label: "Admin", email: "admin@example.com" },
-];
 
 /** The backend adds one of these codes to the URL when a Google login fails. */
 const googleErrors: Record<string, string> = {
@@ -44,6 +37,8 @@ export function LoginForm() {
     register,
     handleSubmit,
     setError,
+    setValue,
+    clearErrors,
     formState: { errors },
   } = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
@@ -78,11 +73,18 @@ export function LoginForm() {
     }
   }
 
+  function fillIn({ email, password }: LoginValues) {
+    clearErrors();
+    setValue("email", email);
+    setValue("password", password);
+  }
+
   return (
     // method="post" keeps the password out of the URL if someone submits before JavaScript loads.
     <form method="post" noValidate onSubmit={handleSubmit(logIn)}>
       {/* The ids start with the form's name because Next.js keeps the previous page hidden in the DOM. */}
       <FieldGroup>
+        <DemoAccounts disabled={isPending} onUse={fillIn} />
         <GoogleButton disabled={isPending} />
         <Suspense>
           <GoogleError />
@@ -128,27 +130,6 @@ export function LoginForm() {
           {isPending ? "Logging in" : "Log in"}
         </Button>
         <FieldError errors={[errors.root]} />
-        {demoPassword && (
-          <div role="group" aria-labelledby="login-demo-label" className="flex flex-col gap-2">
-            <p id="login-demo-label" className="text-sm text-muted-foreground">
-              Try a demo account
-            </p>
-            <div className="grid grid-cols-3 gap-2">
-              {demoLogins.map(({ label, email }) => (
-                <Button
-                  key={email}
-                  type="button"
-                  variant="outline"
-                  disabled={isPending}
-                  onClick={() => logIn({ email, password: demoPassword })}
-                  className="h-10 pointer-coarse:h-11"
-                >
-                  {label}
-                </Button>
-              ))}
-            </div>
-          </div>
-        )}
       </FieldGroup>
     </form>
   );
